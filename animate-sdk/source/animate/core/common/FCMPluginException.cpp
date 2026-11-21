@@ -2,6 +2,8 @@
 
 #include "animate/publisher/symbol/SymbolContext.h"
 
+#include <utility>
+
 namespace FCM {
     FCMPluginException::FCMPluginException(const Animate::Publisher::SymbolContext& context, Reason reason) :
         m_context(wk::CreateRef<Animate::Publisher::SymbolContext>(context)),
@@ -13,6 +15,12 @@ namespace FCM {
         m_context(wk::CreateRef<Animate::Publisher::SymbolContext>(u"", Animate::Publisher::SymbolContext::SymbolType::Unknown)) {
     }
 
+    FCMPluginException::FCMPluginException(Reason reason, std::string detail) :
+        m_reason(reason),
+        m_context(wk::CreateRef<Animate::Publisher::SymbolContext>(u"", Animate::Publisher::SymbolContext::SymbolType::Unknown)),
+        m_detail(std::move(detail)) {
+    }
+
     const Animate::Publisher::SymbolContext& FCMPluginException::Symbol() const {
         return *m_context.get();
     }
@@ -21,6 +29,9 @@ namespace FCM {
     }
 
     const char* FCMPluginException::what() const noexcept {
+        if (!m_detail.empty())
+            return m_detail.c_str();
+
         switch (m_reason) {
             case Reason::UNKNOWN_LIBRARY_ITEM:
                 return "Unknown library item type in library";

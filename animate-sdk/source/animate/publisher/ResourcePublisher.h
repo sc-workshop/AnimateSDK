@@ -4,11 +4,14 @@
 #include "AnimateDOM.h"
 #include "AnimateGenerator.h"
 #include "ResourceReference.h"
+#include "animate/publisher/PublisherDiagnostics.h"
+#include "animate/publisher/SymbolCache.h"
 #include "animate/publisher/symbol/SymbolContext.h"
 
 #include <atomic>
 #include <functional>
 #include <future>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -32,123 +35,24 @@ namespace Animate::Publisher {
      */
     class ResourcePublisher {
     public:
+        PublisherDiagnostics diagnostics;
+
         void PublishDocument(FCM::AutoPtr<DOM::IFLADocument> document);
 
+        /// @brief Replays cached export roots without loading their source document.
+        /// Returns false if any root cannot be restored from the cache.
+        bool PublishCachedRoots(const std::vector<CachedSymbolRoot>& roots);
+
+        /// @brief Cache keys recorded for the last `PublishDocument` call, in export order.
+        std::vector<SymbolCacheKey> RootCacheKeys() const { return m_rootCacheKeys; }
+
     private:
-        struct PreparedSymbol;
+        // Prepare-phase implementation types
+        struct PreparedRequest;
         struct PreparedResource;
+        struct PreparedSymbol;
+        struct PreparedInline;
         struct PreparedModifier;
-
-        /**
-         * @brief One recorded call of the extraction recursion.
-         *
-         * Requests are stored per symbol and replayed in recorded order during commit, which
-         * reproduces the original depth-first order regardless of how threads interleaved.
-         */
-        struct PreparedRequest {
-            enum class Kind : uint8_t {
-                Symbol = 0,
-                Resource,
-                Modifier
-            };
-
-            PreparedRequest(Kind kind, PreparedSymbol* symbol, PreparedResource* resource, PreparedModifier* modifier = nullptr) :
-                kind(kind),
-                symbol(symbol),
-                resource(resource),
-                modifier(modifier) {}
-
-            Kind kind = Kind::Resource;
-            PreparedSymbol* symbol = nullptr;
-            PreparedResource* resource = nullptr;
-            PreparedModifier* modifier = nullptr;
-        };
-
-        /**
-         * @brief A finalized-on-commit output object (shape, textfield or movieclip).
-         */
-        struct PreparedResource {
-            explicit PreparedResource(const SymbolContext& context) :
-                context(std::make_unique<SymbolContext>(context)) {}
-
-            /**
-             * @brief Owned copy of the symbol context.
-             *
-             * Declared before the writer so the writer, which keeps a reference to it, is destroyed
-             * first. The caller's context is long gone when commit happens.
-             */
-            std::unique_ptr<SymbolContext> context;
-
-            // Guards writer/hash. Symbols can be rebuilt on the thread that first needs a
-            // non-static representation, while another thread may still be inspecting the old one.
-            mutable std::mutex writerMutex;
-
-            wk::Ref<IDisplayObjectWriter> writer;
-
-            // Compared against the per-type library during commit. Computed during prepare for
-            // everything except movieclips, which hash their children ids and therefore must wait
-            // until the commit recorded those ids.
-            std::size_t hash = 0;
-
-            // Content of the initial (required=false) build. Kept immutable so a call site that
-            // does not require the object gets the same answer no matter when it runs relative
-            // to a rebuild.
-            bool has_content = false;
-
-            // Aggregated with OR over every call site. It is not "whichever thread arrived first":
-            // that would make the static/movieclip choice depend on thread scheduling.
-            bool required = false;
-            bool committed = false;
-
-            uint16_t provisional = ResourceReference::Null;
-            uint16_t final_id = ResourceReference::Null;
-
-            /**
-             * @brief Reports whether this object can be referenced by a call site.
-             *
-             * A call that does not require a reference cannot use a contentless object, because
-             * the writer would refuse to emit it. Mirrors the old FinalizeWriter null return.
-             */
-            bool CanReference(bool callRequired) const {
-                std::lock_guard<std::mutex> lock(writerMutex);
-                return writer && (callRequired || has_content);
-            }
-        };
-
-        /**
-         * @brief A library symbol, with the ordered list of requests it made while preparing.
-         */
-        struct PreparedSymbol : PreparedResource {
-            using PreparedResource::PreparedResource;
-
-            std::vector<PreparedRequest> requests;
-
-            // Serializes rebuilds triggered by a late "required" reference
-            std::mutex generationMutex;
-
-            // Whether the current writer was generated with required == true
-            bool generated_required = false;
-
-            // Recursion guard: true while this symbol's own requests are being replayed
-            bool visiting = false;
-        };
-
-        /**
-         * @brief An output object that is not a library symbol (shape, textfield, bitmap shape).
-         */
-        struct PreparedInline : PreparedResource {
-            using PreparedResource::PreparedResource;
-        };
-
-        /**
-         * @brief A masked layer state, deduplicated by type across the whole export.
-         */
-        struct PreparedModifier {
-            MaskedLayerState type = MaskedLayerState::MASK_LAYER;
-            uint16_t provisional = ResourceReference::Null;
-            uint16_t final_id = ResourceReference::Null;
-            bool committed = false;
-        };
 
         /**
          * @brief Get-or-create slot for a shared resource.
@@ -162,7 +66,9 @@ namespace Animate::Publisher {
         };
 
     private:
-        static void GetExportSymbols(FCM::FCMListPtr libraryItems, std::vector<SymbolContext>& paths);
+        static void GetExportSymbols(FCM::FCMListPtr libraryItems,
+                                     std::vector<SymbolContext>& paths,
+                                     std::unordered_map<std::u16string, FCM::AutoPtr<DOM::ILibraryItem>>& itemsByName);
 
         /**
          * @brief Stack of symbols whose request list is currently receiving requests.
@@ -178,16 +84,23 @@ namespace Animate::Publisher {
         PreparedSymbol* PrepareRoot(SymbolContext& symbol);
 
         PreparedSymbol* PrepareSymbol(SymbolContext& symbol, const FCM::AutoPtr<DOM::LibraryItem::ISymbolItem>& item, bool required);
-        PreparedResource* BuildSymbol(PreparedSymbol& prepared,
-                                      const FCM::AutoPtr<DOM::LibraryItem::ISymbolItem>& item,
-                                      bool required,
-                                      bool initial);
-        void RebuildSymbolIfRequired(PreparedSymbol& prepared,
-                                     const FCM::AutoPtr<DOM::LibraryItem::ISymbolItem>& item);
+        PreparedSymbol* PrepareCachedSymbol(const CachedSymbolRequest& request, bool required);
+        PreparedSymbol* PrepareReplayedSymbol(const CachedSymbolRequest& request, bool required);
+        PreparedResource* BuildSymbol(PreparedSymbol& prepared, const FCM::AutoPtr<DOM::LibraryItem::ISymbolItem>& item, bool required, bool initial);
+        void RebuildSymbolIfRequired(PreparedSymbol& prepared, const FCM::AutoPtr<DOM::LibraryItem::ISymbolItem>& item);
         ResourceReference PrepareMediaSymbol(SymbolContext& symbol, const FCM::AutoPtr<DOM::LibraryItem::IMediaItem>& media_item, bool required);
         PreparedResource* PrepareResource(std::unique_ptr<PreparedResource> resource, bool deduplicate);
         uint16_t AllocateProvisional();
         void RecordRequest(const PreparedRequest& request);
+
+        // Persistent symbol cache helpers
+        ISymbolCacheProvider* SymbolCache() const;
+        SymbolCacheKey NextRequestKey() const;
+        CachedSymbolRequest DescribeRequest(const PreparedRequest& request) const;
+        bool ApplyCachedPayload(PreparedSymbol& prepared, const SymbolCacheKey& key, const CachedSymbolPayload& payload, bool required);
+        PreparedResource* PrepareCachedResource(const CachedSymbolRequest& request, bool required);
+        bool CaptureCachedResource(PreparedResource& resource, CachedSymbolPayload& payload) const;
+        void StoreCachedResource(const SymbolCacheKey& key, const CachedSymbolPayload& payload);
 
         // Phase B - commit (serial)
         uint16_t CommitSymbol(PreparedSymbol& symbol);
@@ -204,14 +117,24 @@ namespace Animate::Publisher {
         // Symbol context -> prepared symbol
         std::unordered_map<SymbolContext, ResourceClaim> m_symbolClaims;
 
+        // Cache key -> replayed inline resource, shared by identical cached requests.
+        std::map<SymbolCacheKey, PreparedResource*> m_cachedResourceClaims;
+
+        // Cache key -> replayed symbol prepared without loading its source document.
+        std::map<SymbolCacheKey, PreparedSymbol*> m_cachedSymbolClaims;
+
         // Masked layer state -> prepared modifier
         std::unordered_map<MaskedLayerState, PreparedModifier*> m_modifierCache;
+
+        // Library item lookup used when replaying cached symbol references without host reads.
+        std::unordered_map<std::u16string, FCM::AutoPtr<DOM::ILibraryItem>> m_itemsByName;
 
         std::mutex m_prepareMutex;
 
         std::vector<std::unique_ptr<PreparedResource>> m_prepared;
         std::vector<std::unique_ptr<PreparedSymbol>> m_symbols;
         std::vector<std::unique_ptr<PreparedModifier>> m_modifiers;
+        std::vector<SymbolCacheKey> m_rootCacheKeys;
 
         // Independent of m_id so provisional ids can never be mistaken for final ones
         std::atomic<uint32_t> m_provisional = 0;
@@ -242,9 +165,10 @@ namespace Animate::Publisher {
         std::function<void(size_t)> commitStarted;
 
     public:
-        ResourcePublisher(SharedWriter& writer) :
-            m_writer(writer),
-            symbolGenerator(*this) {}
+        // Both defined out of line so incomplete prepare-phase types never need to be
+        // constructed or destroyed in translation units that only include this header.
+        explicit ResourcePublisher(SharedWriter& writer);
+        ~ResourcePublisher();
 
         /**
          * @brief Special junk function for cases when publishing into external file with existing items

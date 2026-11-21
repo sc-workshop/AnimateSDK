@@ -140,8 +140,11 @@ namespace Animate::Publisher {
          * Called on the publishing thread right before hashing and finalizing, after all
          * children have been committed. Only objects that reference other objects need it.
          * @param remap Provisional to final identifier map
+         * @param rebuild_instances Rebuild deduplicated instance tables. Cached replay passes
+         * false because only ids change until the single commit-time remap runs.
          */
-        virtual void ApplyResourceRemap(const std::unordered_map<uint16_t, uint16_t>& /*remap*/) {};
+        virtual void ApplyResourceRemap(const std::unordered_map<uint16_t, uint16_t>& /*remap*/,
+                                        bool /*rebuild_instances*/ = true) {};
 
         /**
          * @brief Writer must finalize object and add it to its own resource palette here

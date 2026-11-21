@@ -43,13 +43,16 @@
 #include <array>
 #include <atomic>
 #include <cstring>
+#include <deque>
 #include <exception>
 #include <filesystem>
 #include <functional>
+#include <future>
 #include <map>
 #include <mutex>
 #include <string>
 #include <thread>
+#include <utility>
 
 #if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))
 #include <intrin.h>
@@ -556,6 +559,13 @@ namespace FCM {
         std::recursive_mutex m_serviceMutex;
         std::map<ServiceKey, FCM::AutoPtr<FCM::IFCMUnknown>> m_serviceCache;
 
+        // Some FCM services (notably bitmap export) work only on the thread that entered
+        // PublishDocument. Workers marshal those calls here; the publishing thread drains the
+        // queue between thread-pool waits, so symbol preparation stays parallel everywhere else.
+        std::thread::id m_publishThread;
+        std::mutex m_publishQueueMutex;
+        std::deque<std::packaged_task<void()>> m_publishQueue;
+
         PluginModule(PIFCMCallback pCallback, const Animate::ModuleInfo& module);
 
         ~PluginModule() = default;
@@ -618,6 +628,51 @@ namespace FCM {
         private:
             HostLifetimeLock m_lock;
         };
+
+        /// @brief Marks the calling thread as the one hosting the current publish operation.
+        void SetPublishThread() {
+            m_publishThread = std::this_thread::get_id();
+        }
+
+        /// @brief True when called on the thread that entered the current publish operation.
+        bool IsPublishThread() const {
+            return m_publishThread != std::thread::id() && m_publishThread == std::this_thread::get_id();
+        }
+
+        /// @brief Runs a host call on the publishing thread, even when called from a worker.
+        ///
+        /// Exceptions are rethrown on the caller. Never call from the publishing thread itself
+        /// while it is waiting for workers: it must be draining via PumpPublishThreadTasks().
+        template <typename Fn>
+        void RunOnPublishThread(Fn&& fn) {
+            if (IsPublishThread()) {
+                std::forward<Fn>(fn)();
+                return;
+            }
+
+            std::packaged_task<void()> task(std::forward<Fn>(fn));
+            std::future<void> result = task.get_future();
+            {
+                std::lock_guard<std::mutex> lock(m_publishQueueMutex);
+                m_publishQueue.emplace_back(std::move(task));
+            }
+            result.get();
+        }
+
+        /// @brief Executes every queued publish-thread host call.
+        void PumpPublishThreadTasks() {
+            for (;;) {
+                std::packaged_task<void()> task;
+                {
+                    std::lock_guard<std::mutex> lock(m_publishQueueMutex);
+                    if (m_publishQueue.empty())
+                        return;
+                    task = std::move(m_publishQueue.front());
+                    m_publishQueue.pop_front();
+                }
+                task();
+            }
+        }
 
         /**
          * @brief Resolves a service through the host, memoising it for later calls.

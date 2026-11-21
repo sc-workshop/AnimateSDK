@@ -3,6 +3,7 @@
 #include "core/memory/ref.h"
 
 #include <exception>
+#include <string>
 
 namespace Animate::Publisher {
     class SymbolContext;
@@ -23,6 +24,7 @@ namespace FCM {
     public:
         FCMPluginException(const Animate::Publisher::SymbolContext& context, Reason reason);
         FCMPluginException(Reason reason);
+        FCMPluginException(Reason reason, std::string detail);
 
         virtual ~FCMPluginException() = default;
 
@@ -35,5 +37,6 @@ namespace FCM {
     private:
         wk::Ref<Animate::Publisher::SymbolContext> m_context;
         Reason m_reason;
+        std::string m_detail;
     };
 }

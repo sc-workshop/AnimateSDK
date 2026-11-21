@@ -1,5 +1,9 @@
 #include "BitmapElement.h"
 
+#include <format>
+#include <functional>
+#include <thread>
+
 namespace Animate::Publisher {
     BitmapElement::BitmapElement(SymbolContext& symbol, FCM::AutoPtr<DOM::LibraryItem::IMediaItem> media_item, const DOM::Utils::MATRIX2D& matrix) :
         StaticElement(symbol),
@@ -18,15 +22,26 @@ namespace Animate::Publisher {
     void BitmapElement::ExportImage(std::filesystem::path path) const {
         FCM::PluginModule& context = FCM::PluginModule::Instance();
 
-        FCM::PluginModule::HostGate library_gate(FCM::PluginModule::HostScope::Library);
+        // IBitmapExportService is thread-affine: the same cached service pointer fails with
+        // FCM_DOM_ERR_INTERNAL when touched from a preparation worker. Marshal just this call
+        // back to the publishing thread; all other extraction work remains parallel.
+        context.RunOnPublishThread([this, path, &context] {
+            FCM::PluginModule::HostGate library_gate(FCM::PluginModule::HostScope::Library);
 
-        auto service = context.GetService<DOM::Service::Image::IBitmapExportService>(DOM::FLA_BITMAP_SERVICE);
+            auto service = context.GetService<DOM::Service::Image::IBitmapExportService>(DOM::FLA_BITMAP_SERVICE);
 
-        FCM::Result res = service->ExportToFile(m_media_item, (FCM::CStringRep16) path.u16string().c_str(), 100);
+            FCM::Result res = service->ExportToFile(m_media_item, (FCM::CStringRep16) path.u16string().c_str(), 100);
 
-        if (FCM_FAILURE_CODE(res)) {
-            throw FCM::FCMPluginException(FCM::FCMPluginException::Reason::BITMAP_EXPORT_FAILED);
-        }
+            if (FCM_FAILURE_CODE(res)) {
+                throw FCM::FCMPluginException(
+                    FCM::FCMPluginException::Reason::BITMAP_EXPORT_FAILED,
+                    std::format("Failed to export bitmap '{}' to '{}' (FCM result 0x{:x}, thread 0x{:x})",
+                                FCM::Locale::ToUtf8(m_name),
+                                path.string(),
+                                static_cast<unsigned long long>(res),
+                                std::hash<std::thread::id>{}(std::this_thread::get_id())));
+            }
+        });
     }
 
     const std::u16string& BitmapElement::Name() const {

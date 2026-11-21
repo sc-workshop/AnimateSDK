@@ -4,16 +4,11 @@
 #include "IMovieclipWriter.h"
 #include "ITextFieldWriter.h"
 #include "animate/publisher/ResourceReference.h"
+#include "animate/publisher/SymbolCache.h"
 #include "core/memory/ref.h"
 
 namespace Animate::Publisher {
     class SymbolContext;
-
-    enum class MaskedLayerState : uint8_t {
-        MASK_LAYER = 0,
-        MASKED_LAYERS,
-        MASKED_LAYERS_END
-    };
 
     class SharedWriter {
     public:
@@ -21,6 +16,9 @@ namespace Animate::Publisher {
 
     public:
         virtual void SetExportedSymbols(const std::vector<SymbolContext>& /*symbols*/) {};
+
+        /// @brief Optional persistent symbol-payload cache supplied by the publisher.
+        virtual ISymbolCacheProvider* SymbolCache() const { return nullptr; }
 
     public:
         virtual wk::Ref<SharedMovieclipWriter> AddMovieclip(SymbolContext& symbol) = 0;

@@ -87,7 +87,8 @@ namespace Animate::Publisher {
         }
     }
 
-    SymbolContext::SymbolContext(const FCM::AutoPtr<DOM::ILibraryItem>& item) : library_item(item) {
+    SymbolContext::SymbolContext(const FCM::AutoPtr<DOM::ILibraryItem>& item) :
+        library_item(item) {
         const void* key = item.m_Ptr;
 
         if (key) {
@@ -114,7 +115,8 @@ namespace Animate::Publisher {
     }
 
     SymbolContext::SymbolContext(const std::u16string& name, SymbolType type) :
-        name(name), type(type) {
+        name(name),
+        type(type) {
     }
 
     void SymbolContext::ClearCache() {
@@ -144,8 +146,8 @@ namespace Animate::Publisher {
     }
 
     bool SymbolContext::operator==(const SymbolContext& other) const {
-        return name == other.name && linkage_name == other.linkage_name && type == other.type && 
-            looping.GetMode() == other.looping.GetMode() && looping.GetStartFrame() == other.looping.GetStartFrame() && looping.GetEndFrame() == other.looping.GetEndFrame();
+        return name == other.name && linkage_name == other.linkage_name && type == other.type && looping.GetMode() == other.looping.GetMode() &&
+               looping.GetStartFrame() == other.looping.GetStartFrame() && looping.GetEndFrame() == other.looping.GetEndFrame();
     }
 
     std::string SymbolContext::GetLinkage(FCM::AutoPtr<DOM::ILibraryItem> symbol) {
