@@ -3,7 +3,9 @@
 #include "animate/publisher/symbol/SymbolContext.h"
 
 namespace Animate::Publisher {
-    FilledElement::FilledElement(SymbolContext& symbol, const FCM::AutoPtr<DOM::FrameElement::IShape>& shape, const std::optional<DOM::Utils::MATRIX2D> matrix) :
+    FilledElement::FilledElement(SymbolContext& symbol,
+                                 const FCM::AutoPtr<DOM::FrameElement::IShape>& shape,
+                                 const std::optional<DOM::Utils::MATRIX2D> matrix) :
         StaticElement(symbol) {
         FCM::PluginModule& context = FCM::PluginModule::Instance();
 

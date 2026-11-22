@@ -10,6 +10,7 @@ namespace Animate::Publisher {
             std::u16string name;
             std::string linkage_name;
             SymbolContext::SymbolType type = SymbolContext::SymbolType::Unknown;
+            uint32_t duration = 0;
         };
 
         // Constructing a SymbolContext happens once per frame-element occurrence, so the same
@@ -81,6 +82,14 @@ namespace Animate::Publisher {
                     metadata.type = ParseSymbolType(ReadDictionaryString(properties, kLibProp_SymbolType_DictKey));
                     metadata.linkage_name = ReadDictionaryString(properties, kLibProp_LinkageClass_DictKey);
                 }
+
+                FCM::AutoPtr<DOM::LibraryItem::ISymbolItem> symbolItem(item);
+                if (symbolItem) {
+                    FCM::AutoPtr<DOM::ITimeline> timeline;
+                    symbolItem->GetTimeLine(timeline.m_Ptr);
+                    if (timeline)
+                        timeline->GetMaxFrameCount(metadata.duration);
+                }
             }
 
             return metadata;
@@ -99,6 +108,7 @@ namespace Animate::Publisher {
                 name = cached->second.name;
                 linkage_name = cached->second.linkage_name;
                 type = cached->second.type;
+                duration = cached->second.duration;
                 return;
             }
         }
@@ -107,6 +117,7 @@ namespace Animate::Publisher {
         name = metadata.name;
         linkage_name = metadata.linkage_name;
         type = metadata.type;
+        duration = metadata.duration;
 
         if (key) {
             std::lock_guard<std::mutex> lock(MetadataMutex());
@@ -147,7 +158,8 @@ namespace Animate::Publisher {
 
     bool SymbolContext::operator==(const SymbolContext& other) const {
         return name == other.name && linkage_name == other.linkage_name && type == other.type && looping.GetMode() == other.looping.GetMode() &&
-               looping.GetStartFrame() == other.looping.GetStartFrame() && looping.GetEndFrame() == other.looping.GetEndFrame();
+               looping.GetStartFrame() == other.looping.GetStartFrame() && looping.GetEndFrame() == other.looping.GetEndFrame() &&
+               looping.GetFrameCount() == other.looping.GetFrameCount();
     }
 
     std::string SymbolContext::GetLinkage(FCM::AutoPtr<DOM::ILibraryItem> symbol) {

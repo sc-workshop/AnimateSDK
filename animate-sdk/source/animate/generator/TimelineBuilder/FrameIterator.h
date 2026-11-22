@@ -3,70 +3,52 @@
 #include "animate/publisher/symbol/LoopingContext.h"
 
 namespace Animate::Publisher {
+    /**
+     * @brief Maps baked output frames to source timeline frames.
+     *
+     * The output position is the frame currently being written to the exported movieclip.
+     * CurrentFrame() is the source frame that must be read at that position. Those two differ
+     * for looping, reverse and hold playback, so callers must never treat the iterator as a
+     * monotonically increasing source frame index.
+     */
     class FrameIterator {
     public:
-        FrameIterator() {}
-        FrameIterator(LoopingContext& context, uint32_t total_duration);
+        FrameIterator() = default;
+        FrameIterator(const LoopingContext& context, uint32_t total_duration);
 
     public:
-        /**
-         * @brief 
-         * @return True when symbol should loop just once and FrameBuilder should release single frame copy of element 
-         */
-        bool Static() const;
-
-        /**
-         * @brief 
-         * @return True when symbol should iterate further for exporting 
-         */
+        /// True while there are baked output frames left to write.
         bool Active() const;
 
-        /**
-         * @brief 
-         * @return Total number of frames to export 
-         */
+        /// Number of frames in the baked output timeline.
         uint32_t Duration() const;
 
-        /**
-         * @brief 
-         * @return Start frame index of iteration 
-         */
-        uint32_t StartFrame() const;
+        /// Current output frame index.
+        uint32_t Position() const { return m_current; }
+        uint32_t CurrentFrameIndex() const { return Position(); }
 
-        /**
-         * @brief 
-         * @return True when properties has user-defined end frame index 
-         */
-        bool HasEndFrame() const;
-
-        /**
-         * @brief 
-         * @return End frame index of iteration
-         */
-        uint32_t EndFrame() const;
-
-        /**
-         * @brief 
-         * @return Current frame index on timeline
-         */
+        /// Source frame to read for the current output frame.
         uint32_t CurrentFrame() const;
 
-        /**
-         * @brief 
-         * @return Current frame index 
-         */
-        uint32_t CurrentFrameIndex() const;
+        /// Source frame for an arbitrary baked output position. Needed to remember where a
+        /// graphic was when the timeline switches it to single-frame playback.
+        uint32_t MapSourceFrame(uint32_t position) const;
+
+        uint32_t StartFrame() const { return m_start; }
+        bool HasEndFrame() const { return m_end != LoopingContext::kUnspecifiedFrame; }
+        uint32_t EndFrame() const { return m_end; }
 
         FrameIterator& operator++();
-        operator uint32_t();
+        operator uint32_t() { return CurrentFrame(); }
 
     private:
         uint32_t m_current = 0;
-        uint32_t m_total_duration = 0;
-        uint32_t m_start = 0;
-        uint32_t m_end = 0;
+        uint32_t m_frameCount = 1;
 
-        bool m_reverse = false;
-        bool m_once = false;
+        uint32_t m_total_duration = 1;
+        uint32_t m_start = 0;
+        uint32_t m_end = 1;
+
+        LoopingContext::LoopMode m_mode = LoopingContext::LoopMode::ANIMATION_LOOP;
     };
 }

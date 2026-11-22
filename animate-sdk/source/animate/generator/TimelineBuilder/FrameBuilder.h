@@ -30,10 +30,6 @@ namespace Animate::Publisher {
         // Optional basic transforms for each frame element
         std::optional<Matrix_t> matrix = std::nullopt;
 
-        // Local symbol iterator
-        // Used for control over creating different versions of same symbol in case of looping properties
-        std::optional<FrameIterator> iterator;
-
         // Element blending
         FCM::BlendMode blend_mode = FCM::BlendMode::NORMAL;
 
@@ -44,14 +40,33 @@ namespace Animate::Publisher {
         // Used for optimization purposes to create less object when using looping properties
         uint32_t framesCount = 0;
 
+        // First output position of this baked element and its total output span. Later
+        // keyframes inside that span reuse the same element instead of starting a new
+        // playback on every source frame.
+        uint32_t linkedPosition = LoopingContext::kUnspecifiedFrame;
+        uint32_t linkedSpan = 0;
+        uint32_t linkedEndFrame = LoopingContext::kUnspecifiedFrame;
+
         // Element id
         ResourceReference reference;
 
+        // DOM element and keyframe offset used to declare this reference. Filter tweens
+        // re-declare the element every output frame and must reuse both.
+        FCM::AutoPtr<DOM::FrameElement::IFrameDisplayElement> sourceFrameElement;
+        uint32_t declarationOffset = 0;
+
+        // Resolved baked playback from the original declaration. Filter tweens re-declare the
+        // element every output frame and must not rescan the timeline for a shorter range.
+        std::optional<LoopingContext> declaredPlayback;
+        uint32_t declaredFrameCount = 0;
+        uint32_t declaredVisibleSpan = 0;
+
+        // Last source frame this graphic reached in the previous keyframe. A graphic switched to
+        // "single frame" without an explicit firstFrame freezes at the frame it was showing.
+        uint32_t lastPlaybackFrame = LoopingContext::kUnspecifiedFrame;
+
         // Is vector fill or stroke shape
         bool isVector : 1 = false;
-
-        // Is single frame copy of symbol
-        bool isStatic : 1 = false;
     };
 
     class FrameBuilder {
@@ -72,6 +87,16 @@ namespace Animate::Publisher {
         static void ClearInterfaceCache();
 
     private:
+        struct GraphicPlayback {
+            // Length of the baked child timeline. Loop modes export one loop cycle; play-once
+            // modes include the hold frames needed for the instance's on-stage span.
+            LoopingContext looping;
+            uint32_t bakedFrameCount = 0;
+
+            // How long the parent keeps this element on stage.
+            uint32_t visibleSpan = 0;
+        };
+
         SymbolContext& m_symbol;
         LayerBuilderContext& m_builder;
         ResourcePublisher& m_resources;
@@ -88,6 +113,10 @@ namespace Animate::Publisher {
 
         // Frame elements
         std::vector<FrameBuilderElement> m_elements;
+
+        // Elements from the frame immediately before the last Update(). Needed to inherit the
+        // reached source frame when a graphic changes to single-frame playback.
+        std::vector<FrameBuilderElement> m_previousElements;
 
         // Tweeners
         FCM::AutoPtr<DOM::ITween> m_base_tween = nullptr;
@@ -165,13 +194,19 @@ namespace Animate::Publisher {
                                   uint32_t offset = 0);
 
         void DeclareFrameElement(const FCM::AutoPtr<DOM::FrameElement::IFrameDisplayElement>& frameElement,
-                                 uint32_t frameElementIndex,
+                                 uint32_t existingElementsCount,
                                  FrameBuilderElement& element,
                                  std::optional<Matrix_t> base_transform = std::nullopt,
-                                 bool singleFrame = false,
                                  uint32_t offset = 0,
+                                 std::optional<LoopingContext> playbackOverride = std::nullopt,
                                  std::optional<FCM::FCMListPtr> filtersOverride = std::nullopt);
 
-        uint32_t GetGraphicEndFrame(const SymbolContext& targetSymbol, const LoopingContext& baseLooping);
+        uint32_t GetSymbolDuration(const SymbolContext& symbol,
+                                   const FCM::AutoPtr<DOM::LibraryItem::ISymbolItem>& symbolItem);
+
+        GraphicPlayback ResolveGraphicPlayback(const SymbolContext& symbol,
+                                               const LoopingContext& raw,
+                                               const FCM::AutoPtr<DOM::LibraryItem::ISymbolItem>& symbolItem,
+                                               uint32_t offset);
     };
 }

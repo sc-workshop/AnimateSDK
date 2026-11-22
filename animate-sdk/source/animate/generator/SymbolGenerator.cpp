@@ -116,10 +116,12 @@ namespace Animate::Publisher {
         FCM::Result status;
 
         // Parsing layers data
-        uint32_t duration = 0;
-        status = timeline->GetMaxFrameCount(duration);
-        if (FCM_FAILURE_CODE(status) || duration == 0) {
-            return nullptr;
+        uint32_t duration = symbol.duration;
+        if (duration == 0) {
+            status = timeline->GetMaxFrameCount(duration);
+            if (FCM_FAILURE_CODE(status) || duration == 0) {
+                return nullptr;
+            }
         }
 
         SlicingContext slice_scaling = SlicingContext(timeline);
@@ -139,11 +141,16 @@ namespace Animate::Publisher {
         // Creating build context and creating builder wrapper
         LayerBuilderContext context;
         context.iterator = FrameIterator(symbol.looping, duration);
+        if (!context.iterator.Active()) {
+            return nullptr;
+        }
 
         std::vector<LayerBuilder> layers;
         SymbolGenerator::GetLayerBuilder(symbol, context, layersList, m_resources, layers);
 
-        bool isStatic = (!required && symbol.linkage_name.empty()) && !symbol.slicing.IsEnabled();
+        // A baked playback has its own frame sequence. Collapsing it into a static shape would
+        // lose loop/reverse/hold behaviour even when every source frame is visually identical.
+        bool isStatic = (!required && symbol.linkage_name.empty()) && !symbol.slicing.IsEnabled() && !symbol.looping.HasPlayback(duration);
         if (isStatic) {
             for (LayerBuilder& layer : layers) {
                 if (!layer.IsStatic()) {

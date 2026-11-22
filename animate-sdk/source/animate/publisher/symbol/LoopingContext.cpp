@@ -3,10 +3,11 @@
 #include "animate/publisher/wheelchair/AdobeWheelchair.h"
 
 namespace Animate::Publisher {
-    LoopingContext::LoopingContext(LoopMode mode, uint32_t start, uint32_t end) :
+    LoopingContext::LoopingContext(LoopMode mode, uint32_t start, uint32_t end, uint32_t frameCount) :
         m_mode(mode),
         m_start_frame(start),
-        m_end_frame(end) {
+        m_end_frame(end),
+        m_frame_count(frameCount) {
     }
 
     LoopingContext::LoopingContext(DOM::FrameElement::IGraphic* graphic) {
@@ -33,5 +34,16 @@ namespace Animate::Publisher {
         graphic->GetLoopMode(m_mode);
         graphic->GetFirstFrameIndex(m_start_frame);
         m_end_frame = (uint32_t) end_offset;
+    }
+
+    bool LoopingContext::HasPlayback(uint32_t sourceDuration) const {
+        if (HasFrameCount())
+            return true;
+        if (m_mode != LoopMode::ANIMATION_LOOP || m_start_frame != 0)
+            return true;
+        if (HasEndFrame() && sourceDuration != 0 && m_end_frame < sourceDuration)
+            return true;
+
+        return false;
     }
 }

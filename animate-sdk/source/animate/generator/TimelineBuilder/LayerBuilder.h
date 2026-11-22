@@ -48,6 +48,10 @@ namespace Animate::Publisher {
         // Current keyframe index
         uint32_t m_keyframeIndex = 0;
 
+        // Last source timeline frame the builder was positioned at.
+        // Baked playback can repeat or walk backwards, so this is not an output frame index.
+        uint32_t m_lastSourceFrame = 0;
+
         // Current native layer
         FCM::AutoPtr<DOM::ILayer2> m_layer;
 

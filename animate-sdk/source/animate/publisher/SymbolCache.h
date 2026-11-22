@@ -30,6 +30,9 @@ namespace Animate::Publisher {
         SymbolCacheKey key {};
         std::u16string name;
         std::string linkage;
+        // Baked playback identity. Needed when a cached child payload is missing and the
+        // symbol has to be rebuilt from the document with the same loop range and mode.
+        LoopingContext playback;
         MaskedLayerState modifier = MaskedLayerState::MASK_LAYER;
         bool required = false;
 

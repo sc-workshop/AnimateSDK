@@ -33,13 +33,12 @@ namespace Animate::Publisher {
             FCM::Result res = service->ExportToFile(m_media_item, (FCM::CStringRep16) path.u16string().c_str(), 100);
 
             if (FCM_FAILURE_CODE(res)) {
-                throw FCM::FCMPluginException(
-                    FCM::FCMPluginException::Reason::BITMAP_EXPORT_FAILED,
-                    std::format("Failed to export bitmap '{}' to '{}' (FCM result 0x{:x}, thread 0x{:x})",
-                                FCM::Locale::ToUtf8(m_name),
-                                path.string(),
-                                static_cast<unsigned long long>(res),
-                                std::hash<std::thread::id>{}(std::this_thread::get_id())));
+                throw FCM::FCMPluginException(FCM::FCMPluginException::Reason::BITMAP_EXPORT_FAILED,
+                                              std::format("Failed to export bitmap '{}' to '{}' (FCM result 0x{:x}, thread 0x{:x})",
+                                                          FCM::Locale::ToUtf8(m_name),
+                                                          path.string(),
+                                                          static_cast<unsigned long long>(res),
+                                                          std::hash<std::thread::id> {}(std::this_thread::get_id())));
             }
         });
     }

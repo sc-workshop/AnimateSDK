@@ -22,12 +22,13 @@ namespace Animate::Publisher {
             m_keyframes->Count(m_keyframeCount);
         }
 
-        // Should get right keyframe index if start frame is non-zero
-        if (context.iterator != 0) {
-            UpdateFrameTo(context.iterator);
+        // Position on the first source frame the baked playback asks for.
+        if (context.iterator.Position() != 0 || context.iterator.CurrentFrame() != 0) {
+            UpdateFrameTo(context.iterator.CurrentFrame());
         } else {
             UpdateFrame();
         }
+        m_lastSourceFrame = context.iterator.CurrentFrame();
 
         FCM::AutoPtr<DOM::Layer::ILayerMask> maskLayer = unknownLayer;
         if (maskLayer) {
@@ -79,35 +80,21 @@ namespace Animate::Publisher {
     }
 
     void LayerBuilder::Next() {
-        // Check if frame builder is valid ahead of time
-        bool isValidBuilder = (bool) frameBuilder;
+        if (!m_context.iterator.Active())
+            return;
 
-        // Update frame builder
+        // A baked playback may repeat a source frame, wrap to the beginning or walk backwards.
+        // Reposition the DOM reader whenever the source frame changes. A repeated source frame is
+        // a hold (play-once/single-frame tails or a short loop range), so the current keyframe and
+        // tween state must stay exactly where they are.
+        const uint32_t sourceFrame = m_context.iterator.CurrentFrame();
+        if (sourceFrame == m_lastSourceFrame)
+            return;
+
         frameBuilder.Next();
-
-        if (m_context.iterator.Active()) {
-            // Handling looping propeties
-            // Check for current frame index mismatch
-            if (m_context.iterator != m_symbol.current_frame_index + 1) {
-                // If frame differs from what we expect here, we should update keyframe index as well
-                m_context.frameUpdated = true;
-                UpdateFrameTo(m_context.iterator);
-                return;
-            }
-
-            // Handling cases when current frame not valid anymore but layer is still has more keyframes to reading
-            if (m_keyframeCount != 0 && !frameBuilder) {
-                if (m_duration > m_context.iterator) {
-                    m_context.frameUpdated = true;
-
-                    m_keyframeIndex++;
-                    UpdateFrame();
-                } else if (isValidBuilder) {
-                    // Frame builder become invalid which means that frame was updated
-                    m_context.frameUpdated = true;
-                }
-            }
-        }
+        m_context.frameUpdated = true;
+        UpdateFrameTo(sourceFrame);
+        m_lastSourceFrame = sourceFrame;
     }
 
     void LayerBuilder::operator()(SharedMovieclipWriter& writer) {
@@ -115,6 +102,12 @@ namespace Animate::Publisher {
     }
 
     bool LayerBuilder::ShouldReleaseStatic(const LayerBuilder& next_layer) const {
+        // Mask content must be emitted between MASK_LAYER and MASKED_LAYERS modifiers.
+        // Inheriting it into the next layer would fold the mask into a shared static
+        // group written after the whole masked hierarchy.
+        if (IsMaskLayer())
+            return true;
+
         // Cant batch with masked layers
         if (next_layer.IsMaskLayer())
             return true;
@@ -189,7 +182,10 @@ namespace Animate::Publisher {
 
             LayerBuilder& current_layer = layers[current_layer_index];
             if (current_layer) {
-                bool is_masked_frame = current_layer.IsMaskLayer() && current_layer.frameBuilder.FlushMask();
+                const bool is_mask_layer = current_layer.IsMaskLayer();
+                // An empty mask keyframe is no mask at all in Animate. The masked children must
+                // still render, but without MASK/MASKED modifiers that would hide them.
+                const bool has_mask = is_mask_layer && current_layer.frameBuilder.FlushMask();
                 bool last_layer = current_layer_index == 0;
 
                 // Trying to find next layer index
@@ -210,16 +206,19 @@ namespace Animate::Publisher {
                 }
 
                 // Notifying about mask layers
-                if (is_masked_frame)
+                if (has_mask)
                     current_layer.AddModifier(writer, MaskedLayerState::MASK_LAYER);
 
                 LayerBuilder::ProcessLayerFrame(build_context, layers, writer, current_layer_index, next_layer_index, last_layer);
 
-                if (is_masked_frame) {
-                    // Processing masked layer childrens
-                    current_layer.AddModifier(writer, MaskedLayerState::MASKED_LAYERS);
+                if (is_mask_layer) {
+                    // Masked children always render. Modifiers wrap them only when the mask
+                    // keyframe actually has content on this frame.
+                    if (has_mask)
+                        current_layer.AddModifier(writer, MaskedLayerState::MASKED_LAYERS);
                     LayerBuilder::ProcessLayers(context, current_layer.maskContext->context, current_layer.maskContext->layers, writer);
-                    current_layer.AddModifier(writer, MaskedLayerState::MASKED_LAYERS_END);
+                    if (has_mask)
+                        current_layer.AddModifier(writer, MaskedLayerState::MASKED_LAYERS_END);
                 }
             } else {
                 if (current_layer.IsMaskLayer() && !current_layer.maskContext->layers.empty()) {

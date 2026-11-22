@@ -45,6 +45,9 @@ namespace Animate::Publisher {
         // Graphic MovieClip looping properties
         LoopingContext looping;
 
+        // Native timeline duration, cached with the rest of the library metadata
+        uint32_t duration = 0;
+
     public:
         static std::u16string GetName(FCM::AutoPtr<DOM::ILibraryItem> symbol);
         static std::string GetLinkage(FCM::AutoPtr<DOM::ILibraryItem> symbol);
@@ -75,6 +78,7 @@ namespace std {
             hasher.update(context.looping.GetMode());
             hasher.update(context.looping.GetStartFrame());
             hasher.update(context.looping.GetEndFrame());
+            hasher.update(context.looping.GetFrameCount());
 
             return hasher.digest();
         }
