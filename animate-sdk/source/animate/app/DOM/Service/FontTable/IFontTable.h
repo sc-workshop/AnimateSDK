@@ -29,7 +29,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -41,7 +40,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {88871CED-E055-4502-BBFD-28784A54FFD8}
          */
-        FCM::ConstFCMIID IID_IFONT_TABLE = {0x88871ced, 0xe055, 0x4502, {0xbb, 0xfd, 0x28, 0x78, 0x4a, 0x54, 0xff, 0xd8}};
+        FCM::ConstFCMIID IID_IFONT_TABLE = {0x88871ced,
+                                            0xe055,
+                                            0x4502,
+                                            {0xbb, 0xfd, 0x28, 0x78, 0x4a, 0x54, 0xff, 0xd8}};
     }
 
     /* -------------------------------------------------- Class Declaration */
@@ -90,7 +92,8 @@ namespace Animate {
              *
              * @see    IGlyph
              */
-            virtual FCM::Result _FCMCALL GetGlyphs(FrameElement::OrientationMode orientationMode, FCM::PIFCMList& pGlyphList) = 0;
+            virtual FCM::Result _FCMCALL GetGlyphs(FrameElement::OrientationMode orientationMode,
+                                                   FCM::PIFCMList& pGlyphList) = 0;
 
             /**
              * @brief  This function returns the ascent of font.
@@ -104,7 +107,8 @@ namespace Animate {
              * @return On success, FCM_SUCCESS is returned, else an error code is returned.
              *
              */
-            virtual FCM::Result _FCMCALL GetAscent(FrameElement::OrientationMode orientationMode, FCM::Double& ascent) = 0;
+            virtual FCM::Result _FCMCALL GetAscent(FrameElement::OrientationMode orientationMode,
+                                                   FCM::Double& ascent) = 0;
 
             /**
              * @brief  This function returns the descent of font.
@@ -118,7 +122,8 @@ namespace Animate {
              * @return On success, FCM_SUCCESS is returned, else an error code is returned.
              *
              */
-            virtual FCM::Result _FCMCALL GetDescent(FrameElement::OrientationMode orientationMode, FCM::Double& descent) = 0;
+            virtual FCM::Result _FCMCALL GetDescent(FrameElement::OrientationMode orientationMode,
+                                                    FCM::Double& descent) = 0;
 
             /**
              * @brief  This function returns list of KernPairs inside the font table.
@@ -134,7 +139,8 @@ namespace Animate {
              *
              * @see    IGlyph
              */
-            virtual FCM::Result _FCMCALL GetKerningPairs(FrameElement::OrientationMode orientationMode, FCM::PIFCMList& pKerningPairList) = 0;
+            virtual FCM::Result _FCMCALL GetKerningPairs(FrameElement::OrientationMode orientationMode,
+                                                         FCM::PIFCMList& pKerningPairList) = 0;
         };
     }
 }

@@ -9,7 +9,8 @@
 namespace Animate::Publisher {
     class BitmapElement : public StaticElement {
     public:
-        BitmapElement(SymbolContext& context, FCM::AutoPtr<DOM::LibraryItem::IMediaItem> media_item, const DOM::Utils::MATRIX2D& matrix);
+        BitmapElement(SymbolContext& context, FCM::AutoPtr<DOM::LibraryItem::IMediaItem> media_item,
+                      const DOM::Utils::MATRIX2D& matrix);
         ~BitmapElement() = default;
 
     public:
@@ -18,7 +19,9 @@ namespace Animate::Publisher {
 
         virtual bool IsSprite() const { return true; }
 
-        bool operator==(const BitmapElement& other) const { return m_name == other.m_name && m_matrix == other.m_matrix; }
+        bool operator==(const BitmapElement& other) const {
+            return m_name == other.m_name && m_matrix == other.m_matrix;
+        }
 
     private:
         std::u16string m_name;

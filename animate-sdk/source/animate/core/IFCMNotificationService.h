@@ -30,7 +30,6 @@
 #include "animate/core/IFCMNotificationClient.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 /* -------------------------------------------------- Forward Decl */
@@ -43,7 +42,10 @@ namespace FCM {
      *
      * @note  Textual Representation:  {4488009E-53CA-43EF-8890-50482CDE31AA}
      */
-    ConstFCMIID FCMIID_IFCMNotificationService = {0x4488009e, 0x53ca, 0x43ef, {0x88, 0x90, 0x50, 0x48, 0x2c, 0xde, 0x31, 0xaa}};
+    ConstFCMIID FCMIID_IFCMNotificationService = {0x4488009e,
+                                                  0x53ca,
+                                                  0x43ef,
+                                                  {0x88, 0x90, 0x50, 0x48, 0x2c, 0xde, 0x31, 0xaa}};
 }
 
 /* -------------------------------------------------- Enums */
@@ -75,7 +77,8 @@ namespace FCM {
          *
          * @return FCM_SUCCESS is returned for success, else an error code is returned.
          */
-        virtual FCM::Result _FCMCALL RegisterNotificationClient(IFCMNotificationClient* pClient, ConstRefFCMNotifyID nid, const FCM::PVoid pRefCon) = 0;
+        virtual FCM::Result _FCMCALL RegisterNotificationClient(IFCMNotificationClient* pClient,
+                                                                ConstRefFCMNotifyID nid, const FCM::PVoid pRefCon) = 0;
 
         /**
          * @brief  Unregisters an <tt>IFCMNotificationClient</tt> interface that was previously
@@ -90,7 +93,8 @@ namespace FCM {
          *
          * @return FCM_SUCCESS is returned for success, else an error code is returned.
          */
-        virtual FCM::Result _FCMCALL UnregisterNotificationClient(IFCMNotificationClient* pClient, ConstRefFCMNotifyID nid) = 0;
+        virtual FCM::Result _FCMCALL UnregisterNotificationClient(IFCMNotificationClient* pClient,
+                                                                  ConstRefFCMNotifyID nid) = 0;
 
         /**
          * @brief  Sends a notification call to all <tt>IFCMNotificationClients</tt> registered for

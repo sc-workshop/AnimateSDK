@@ -48,6 +48,11 @@ namespace Animate::Publisher {
         // Native timeline duration, cached with the rest of the library metadata
         uint32_t duration = 0;
 
+        // True while building content that is used as a mask. Mask stencil input must
+        // preserve geometry only: gradient/bitmap/partial-alpha fills are rewritten to
+        // opaque white by the writer.
+        bool isMaskContent = false;
+
     public:
         static std::u16string GetName(FCM::AutoPtr<DOM::ILibraryItem> symbol);
         static std::string GetLinkage(FCM::AutoPtr<DOM::ILibraryItem> symbol);
@@ -71,6 +76,7 @@ namespace std {
     struct hash<Animate::Publisher::SymbolContext> {
         std::size_t operator()(const Animate::Publisher::SymbolContext& context) const noexcept {
             wk::hash::XxHash hasher;
+            hasher.update(static_cast<const void*>(context.library_item.m_Ptr));
             hasher.update(context.name);
             hasher.update(context.linkage_name);
             hasher.update(context.type);
@@ -79,6 +85,7 @@ namespace std {
             hasher.update(context.looping.GetStartFrame());
             hasher.update(context.looping.GetEndFrame());
             hasher.update(context.looping.GetFrameCount());
+            hasher.update(context.isMaskContent);
 
             return hasher.digest();
         }

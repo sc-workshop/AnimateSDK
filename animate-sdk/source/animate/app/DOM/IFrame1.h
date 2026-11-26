@@ -28,7 +28,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -56,7 +55,8 @@ namespace Animate {
             /**
              * gets the rig matrix of the frame
              */
-            virtual FCM::Result _FCMCALL GetRigProperties(FCM::U_Int32& frameIndex, DOM::Utils::RIG_PROPERTIES& prop) = 0;
+            virtual FCM::Result _FCMCALL GetRigProperties(FCM::U_Int32& frameIndex,
+                                                          DOM::Utils::RIG_PROPERTIES& prop) = 0;
 
             /**
              * gets the rig parent of the frame

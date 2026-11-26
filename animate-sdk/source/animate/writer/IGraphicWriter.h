@@ -27,28 +27,36 @@ namespace Animate::Publisher {
 
         virtual void AddSlicedElements(const Slice9Element& sliced) = 0;
 
+        // One StaticElementsGroup can gather static elements from adjacent layers.
+        // Writers use this boundary to share one raster coverage domain across
+        // those layers instead of alpha-compositing their complementary seams.
+        virtual void BeginCoverageGroup() {}
+        virtual void EndCoverageGroup() {}
+
     public:
         void AddGroup(SymbolContext& symbol, const StaticElementsGroup& group) {
             if (!group)
                 return;
 
-            // Pass whole group at once to 9slice callback
+            BeginCoverageGroup();
+
             if (symbol.slicing.IsEnabled()) {
                 DOM::Utils::MATRIX2D matrix;
                 Slice9Element slice9(symbol, group, matrix, symbol.slicing.Guides());
-                return AddSlicedElements(slice9);
-            }
+                AddSlicedElements(slice9);
+            } else {
+                for (size_t i = 0; group.Size() > i; i++) {
+                    const StaticElement& element = group[i];
 
-            // Otherwise add one-by-one
-            for (size_t i = 0; group.Size() > i; i++) {
-                const StaticElement& element = group[i];
-
-                if (element.IsSprite()) {
-                    AddGraphic((const BitmapElement&) element);
-                } else if (element.IsFilledArea()) {
-                    AddFilledElement((const FilledElement&) element);
+                    if (element.IsSprite()) {
+                        AddGraphic((const BitmapElement&) element);
+                    } else if (element.IsFilledArea()) {
+                        AddFilledElement((const FilledElement&) element);
+                    }
                 }
             }
+
+            EndCoverageGroup();
         }
     };
 }

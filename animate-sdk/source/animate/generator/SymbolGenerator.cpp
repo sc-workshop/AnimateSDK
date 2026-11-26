@@ -4,8 +4,8 @@
 #include "animate/publisher/symbol/SlicingContext.h"
 
 namespace Animate::Publisher {
-    void SymbolGenerator::GetLayerBuilder(
-        SymbolContext& symbol, LayerBuilderContext& context, FCM::FCMListPtr& layers, ResourcePublisher& resources, std::vector<LayerBuilder>& result) {
+    void SymbolGenerator::GetLayerBuilder(SymbolContext& symbol, LayerBuilderContext& context, FCM::FCMListPtr& layers,
+                                          ResourcePublisher& resources, std::vector<LayerBuilder>& result) {
         uint32_t layerCount = 0;
         {
             FCM::PluginModule::HostGate structure_gate(FCM::PluginModule::HostScope::Structure);
@@ -112,13 +112,17 @@ namespace Animate::Publisher {
         }
     };
 
-    wk::Ref<IDisplayObjectWriter> SymbolGenerator::Generate(SymbolContext& symbol, FCM::AutoPtr<DOM::ITimeline1> timeline, bool required) {
+    wk::Ref<IDisplayObjectWriter> SymbolGenerator::Generate(SymbolContext& symbol,
+                                                            FCM::AutoPtr<DOM::ITimeline1> timeline, bool required) {
         FCM::Result status;
 
         // Parsing layers data
         uint32_t duration = symbol.duration;
         if (duration == 0) {
-            status = timeline->GetMaxFrameCount(duration);
+            {
+                FCM::PluginModule::HostGate structure_gate(FCM::PluginModule::HostScope::Structure);
+                status = timeline->GetMaxFrameCount(duration);
+            }
             if (FCM_FAILURE_CODE(status) || duration == 0) {
                 return nullptr;
             }
@@ -150,7 +154,8 @@ namespace Animate::Publisher {
 
         // A baked playback has its own frame sequence. Collapsing it into a static shape would
         // lose loop/reverse/hold behaviour even when every source frame is visually identical.
-        bool isStatic = (!required && symbol.linkage_name.empty()) && !symbol.slicing.IsEnabled() && !symbol.looping.HasPlayback(duration);
+        bool isStatic = (!required && symbol.linkage_name.empty()) && !symbol.slicing.IsEnabled() &&
+                        !symbol.looping.HasPlayback(duration);
         if (isStatic) {
             for (LayerBuilder& layer : layers) {
                 if (!layer.IsStatic()) {

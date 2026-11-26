@@ -28,7 +28,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -85,7 +84,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {CD4A280-95E3-4476-A064-41984A589433}
          */
-        FCM::ConstFCMIID IID_ITEXT_BEHAVIOUR = {0xcd4a280, 0x95e3, 0x4476, {0xa0, 0x64, 0x41, 0x98, 0x4a, 0x58, 0x94, 0x33}};
+        FCM::ConstFCMIID IID_ITEXT_BEHAVIOUR = {0xcd4a280,
+                                                0x95e3,
+                                                0x4476,
+                                                {0xa0, 0x64, 0x41, 0x98, 0x4a, 0x58, 0x94, 0x33}};
 
         /**
          * @brief Defines the universally-unique interface ID for
@@ -93,7 +95,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {6327C2D6-B763-4AC9-8FBD-F4C29134D17C}
          */
-        FCM::ConstFCMIID IID_ISTATIC_TEXT_BEHAVIOUR = {0x6327c2d6, 0xb763, 0x4ac9, {0x8f, 0xbd, 0xf4, 0xc2, 0x91, 0x34, 0xd1, 0x7c}};
+        FCM::ConstFCMIID IID_ISTATIC_TEXT_BEHAVIOUR = {0x6327c2d6,
+                                                       0xb763,
+                                                       0x4ac9,
+                                                       {0x8f, 0xbd, 0xf4, 0xc2, 0x91, 0x34, 0xd1, 0x7c}};
 
         /**
          * @brief Defines the universally-unique interface ID for
@@ -101,7 +106,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {6499D11F-6AF1-4403-BDB1-760214F39D95}
          */
-        FCM::ConstFCMIID IID_IMODIFIABLE_TEXT_BEHAVIOUR = {0x6499d11f, 0x6af1, 0x4403, {0xbd, 0xb1, 0x76, 0x2, 0x14, 0xf3, 0x9d, 0x95}};
+        FCM::ConstFCMIID IID_IMODIFIABLE_TEXT_BEHAVIOUR = {0x6499d11f,
+                                                           0x6af1,
+                                                           0x4403,
+                                                           {0xbd, 0xb1, 0x76, 0x2, 0x14, 0xf3, 0x9d, 0x95}};
 
         /**
          * @brief Defines the universally-unique interface ID for
@@ -109,7 +117,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {94655A95-990B-4540-915B-7052933231F8}
          */
-        FCM::ConstFCMIID IID_IDYNAMIC_TEXT_BEHAVIOUR = {0x94655a95, 0x990b, 0x4540, {0x91, 0x5b, 0x70, 0x52, 0x93, 0x32, 0x31, 0xf8}};
+        FCM::ConstFCMIID IID_IDYNAMIC_TEXT_BEHAVIOUR = {0x94655a95,
+                                                        0x990b,
+                                                        0x4540,
+                                                        {0x91, 0x5b, 0x70, 0x52, 0x93, 0x32, 0x31, 0xf8}};
 
         /**
          * @brief Defines the universally-unique interface ID for
@@ -117,7 +128,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {9D1E6460-990F-4D81-BB24-8D9159CD96F9}
          */
-        FCM::ConstFCMIID IID_IINPUT_TEXT_BEHAVIOUR = {0x9d1e6460, 0x990f, 0x4d81, {0xbb, 0x24, 0x8d, 0x91, 0x59, 0xcd, 0x96, 0xf9}};
+        FCM::ConstFCMIID IID_IINPUT_TEXT_BEHAVIOUR = {0x9d1e6460,
+                                                      0x990f,
+                                                      0x4d81,
+                                                      {0xbb, 0x24, 0x8d, 0x91, 0x59, 0xcd, 0x96, 0xf9}};
     }
 
     /* -------------------------------------------------- Class Declaration */

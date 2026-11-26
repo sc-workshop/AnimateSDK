@@ -3,8 +3,31 @@
 #include "animate/publisher/ResourcePublisher.h"
 
 namespace Animate::Publisher {
-    LayerBuilder::LayerBuilder(
-        LayerBuilderContext& context, FCM::AutoPtr<DOM::ILayer2> layer, uint32_t duration, ResourcePublisher& resources, SymbolContext& symbol) :
+    namespace {
+        // Marks symbols and static groups generated while a mask layer is active.
+        // The flag must be scoped to that layer only so normal siblings keep their
+        // authored fill colors and do not inherit stencil-only rendering.
+        class MaskContentScope {
+        public:
+            explicit MaskContentScope(SymbolContext& target, bool enabled) :
+                symbol(target),
+                previous(target.isMaskContent) {
+                symbol.isMaskContent = enabled;
+            }
+
+            ~MaskContentScope() { symbol.isMaskContent = previous; }
+
+            MaskContentScope(const MaskContentScope&) = delete;
+            MaskContentScope& operator=(const MaskContentScope&) = delete;
+
+        private:
+            SymbolContext& symbol;
+            bool previous;
+        };
+    }
+
+    LayerBuilder::LayerBuilder(LayerBuilderContext& context, FCM::AutoPtr<DOM::ILayer2> layer, uint32_t duration,
+                               ResourcePublisher& resources, SymbolContext& symbol) :
         m_context(context),
         m_symbol(symbol),
         m_duration(duration),
@@ -43,7 +66,11 @@ namespace Animate::Publisher {
             // Copy local iterator to masked layers context
             maskContext->context.iterator = context.iterator;
 
-            SymbolGenerator::GetLayerBuilder(m_symbol, maskContext->context, maskedLayers, m_resources, maskContext->layers);
+            SymbolGenerator::GetLayerBuilder(m_symbol,
+                                             maskContext->context,
+                                             maskedLayers,
+                                             m_resources,
+                                             maskContext->layers);
         }
     }
 
@@ -142,11 +169,8 @@ namespace Animate::Publisher {
         return frameBuilder.IsStatic();
     }
 
-    void LayerBuilder::ProcessLayerFrame(LayerBuilderContext& context,
-                                         std::vector<LayerBuilder>& layers,
-                                         SharedMovieclipWriter& writer,
-                                         size_t layer_index,
-                                         size_t next_layer_index,
+    void LayerBuilder::ProcessLayerFrame(LayerBuilderContext& context, std::vector<LayerBuilder>& layers,
+                                         SharedMovieclipWriter& writer, size_t layer_index, size_t next_layer_index,
                                          bool is_last_layer) {
         LayerBuilder& layer = layers[layer_index];
         if (layer) {
@@ -171,10 +195,8 @@ namespace Animate::Publisher {
         }
     }
 
-    void LayerBuilder::ProcessLayers(SymbolContext& context,
-                                     LayerBuilderContext& build_context,
-                                     std::vector<LayerBuilder>& layers,
-                                     SharedMovieclipWriter& writer) {
+    void LayerBuilder::ProcessLayers(SymbolContext& context, LayerBuilderContext& build_context,
+                                     std::vector<LayerBuilder>& layers, SharedMovieclipWriter& writer) {
         size_t layer_index = layers.size();
         for (size_t i = 0; layers.size() > i; i++) {
             size_t current_layer_index = --layer_index;
@@ -209,29 +231,51 @@ namespace Animate::Publisher {
                 if (has_mask)
                     current_layer.AddModifier(writer, MaskedLayerState::MASK_LAYER);
 
-                LayerBuilder::ProcessLayerFrame(build_context, layers, writer, current_layer_index, next_layer_index, last_layer);
+                // Mask content must be built as a stencil-only variant. The scoped flag
+                // reaches nested symbols and inline static groups but cannot leak into
+                // normal siblings.
+                if (is_mask_layer) {
+                    MaskContentScope scope(current_layer.m_symbol, true);
+                    LayerBuilder::ProcessLayerFrame(build_context,
+                                                    layers,
+                                                    writer,
+                                                    current_layer_index,
+                                                    next_layer_index,
+                                                    last_layer);
+                } else {
+                    LayerBuilder::ProcessLayerFrame(build_context,
+                                                    layers,
+                                                    writer,
+                                                    current_layer_index,
+                                                    next_layer_index,
+                                                    last_layer);
+                }
 
                 if (is_mask_layer) {
                     // Masked children always render. Modifiers wrap them only when the mask
                     // keyframe actually has content on this frame.
                     if (has_mask)
                         current_layer.AddModifier(writer, MaskedLayerState::MASKED_LAYERS);
-                    LayerBuilder::ProcessLayers(context, current_layer.maskContext->context, current_layer.maskContext->layers, writer);
+                    LayerBuilder::ProcessLayers(context,
+                                                current_layer.maskContext->context,
+                                                current_layer.maskContext->layers,
+                                                writer);
                     if (has_mask)
                         current_layer.AddModifier(writer, MaskedLayerState::MASKED_LAYERS_END);
                 }
             } else {
                 if (current_layer.IsMaskLayer() && !current_layer.maskContext->layers.empty()) {
-                    LayerBuilder::ProcessLayers(context, current_layer.maskContext->context, current_layer.maskContext->layers, writer);
+                    LayerBuilder::ProcessLayers(context,
+                                                current_layer.maskContext->context,
+                                                current_layer.maskContext->layers,
+                                                writer);
                 }
             }
         }
     }
 
-    void LayerBuilder::BuildLayers(SymbolContext& symbol,
-                                   LayerBuilderContext& build_context,
-                                   std::vector<LayerBuilder>& layers,
-                                   SharedMovieclipWriter& writer) {
+    void LayerBuilder::BuildLayers(SymbolContext& symbol, LayerBuilderContext& build_context,
+                                   std::vector<LayerBuilder>& layers, SharedMovieclipWriter& writer) {
         while (build_context.iterator.Active()) {
             LayerBuilder::ProcessLayers(symbol, build_context, layers, writer);
 

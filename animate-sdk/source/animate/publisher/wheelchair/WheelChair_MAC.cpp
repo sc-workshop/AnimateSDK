@@ -5,7 +5,7 @@ namespace Animate {
     void AdobeWheelchair::RunWheelchair(FCM::U_Int32 version) {
         size_t major = ((version >> 24) & 0xFF);
 
-    #if defined(__aarch64__)
+#if defined(__aarch64__)
         if (major == 24) {
             CPicPage_Is9SliceEnabled = 382;
             CPicPage_9SliceGuides = 1532;
@@ -17,7 +17,7 @@ namespace Animate {
             return;
         }
 
-    #else
+#else
         // Animate 2024
         if (major == 24) {
             CPicGraphic_stageFrameEndOffset = 262;
@@ -42,7 +42,7 @@ namespace Animate {
             m_initialized = true;
             return;
         }
-    #endif
+#endif
 
         m_initialized = false;
     }

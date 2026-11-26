@@ -27,7 +27,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -43,7 +42,10 @@ namespace Animate {
          *
          * @brief Defines the property ID for "shape."
          */
-        FCM::ConstFCMIID SHAPE_PROPERTY_ID = {0xf8dfae9, 0x2aa3, 0x49fa, {0x83, 0x25, 0xcb, 0x4e, 0x2, 0xca, 0xe, 0x88}};
+        FCM::ConstFCMIID SHAPE_PROPERTY_ID = {0xf8dfae9,
+                                              0x2aa3,
+                                              0x49fa,
+                                              {0x83, 0x25, 0xcb, 0x4e, 0x2, 0xca, 0xe, 0x88}};
 
         /**
          * @brief Defines the property for "geometry."
@@ -55,7 +57,10 @@ namespace Animate {
          *
          * @brief Defines ID for geometric property.
          */
-        FCM::ConstFCMIID GEOMETRIC_PROPERTY_ID = {0x65b6b2bf, 0x359f, 0x4471, {0x99, 0x3, 0x74, 0x6f, 0xa6, 0x9, 0xce, 0x4f}};
+        FCM::ConstFCMIID GEOMETRIC_PROPERTY_ID = {0x65b6b2bf,
+                                                  0x359f,
+                                                  0x4471,
+                                                  {0x99, 0x3, 0x74, 0x6f, 0xa6, 0x9, 0xce, 0x4f}};
 
         /**
          * @brief Defines the property for "color."
@@ -67,7 +72,10 @@ namespace Animate {
          *
          * @brief Defines ID for color property.
          */
-        FCM::ConstFCMIID COLOR_PROPERTY_ID = {0x85fc70ac, 0xce7a, 0x4be3, {0x87, 0x5a, 0xb6, 0x20, 0xc9, 0x9c, 0xe0, 0x8d}};
+        FCM::ConstFCMIID COLOR_PROPERTY_ID = {0x85fc70ac,
+                                              0xce7a,
+                                              0x4be3,
+                                              {0x87, 0x5a, 0xb6, 0x20, 0xc9, 0x9c, 0xe0, 0x8d}};
 
         /**
          * @brief Defines the property for "filter."
@@ -79,7 +87,10 @@ namespace Animate {
          *
          * @brief Defines ID for filter property.
          */
-        FCM::ConstFCMIID FILTER_PROPERTY_ID = {0xdfbf19f4, 0x650f, 0x4fdb, {0xa9, 0x6d, 0xf3, 0xee, 0x30, 0x9e, 0xeb, 0x7}};
+        FCM::ConstFCMIID FILTER_PROPERTY_ID = {0xdfbf19f4,
+                                               0x650f,
+                                               0x4fdb,
+                                               {0xa9, 0x6d, 0xf3, 0xee, 0x30, 0x9e, 0xeb, 0x7}};
     }
 }
 

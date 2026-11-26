@@ -102,7 +102,8 @@ namespace Animate::Publisher {
         m_writer.SetExportedSymbols(symbols);
         m_rootCacheKeys.clear();
         m_rootCacheKeys.resize(symbols.size());
-        diagnostics.Report(std::format("GetExportSymbols={} roots={}", diagnostics.Elapsed(libraryStart), symbols.size()));
+        diagnostics.Report(
+            std::format("GetExportSymbols={} roots={}", diagnostics.Elapsed(libraryStart), symbols.size()));
 
         // Provisional ids stay monotonic for the whole publishing session. They share a namespace
         // with final ids only by accident, the remap table is the only consumer.
@@ -111,8 +112,8 @@ namespace Animate::Publisher {
 
         std::vector<PreparedSymbol*> roots(symbols.size(), nullptr);
         std::vector<std::exception_ptr> errors(symbols.size());
-        std::atomic<size_t> preparedRoots {0};
-        std::atomic<bool> abortPreparation {false};
+        std::atomic<size_t> preparedRoots{0};
+        std::atomic<bool> abortPreparation{false};
 
         auto recordError = [&](size_t index) {
             errors[index] = std::current_exception();
@@ -149,7 +150,8 @@ namespace Animate::Publisher {
                 } catch (...) {
                     recordError(0);
                 }
-                diagnostics.Report(std::format("root-done=0 {} ok={}", diagnostics.Elapsed(rootStart), roots[0] ? 1 : 0));
+                diagnostics.Report(
+                    std::format("root-done=0 {} ok={}", diagnostics.Elapsed(rootStart), roots[0] ? 1 : 0));
                 preparedRoots.fetch_add(1);
                 if (prepareProgress)
                     prepareProgress(preparedRoots.load(), symbols.size());
@@ -158,7 +160,8 @@ namespace Animate::Publisher {
             // Diagnostic escape hatch: run every root on the publishing thread. Useful for
             // proving whether a host failure is caused by worker-thread affinity.
             const char* serialFlag = std::getenv("ANIMATE_SDK_FORCE_SERIAL_PREPARE");
-            const bool forceSerial = serialFlag && (std::string(serialFlag) == "1" || std::string(serialFlag) == "true");
+            const bool forceSerial =
+                serialFlag && (std::string(serialFlag) == "1" || std::string(serialFlag) == "true");
 
             // Extract every remaining root in parallel. One job per root symbol, recursion inside
             // the job stays serial, exactly like the original implementation.
@@ -182,7 +185,8 @@ namespace Animate::Publisher {
                         } catch (...) {
                             recordError(i);
                         }
-                        diagnostics.Report(std::format("root-done={} {} ok={}", i, diagnostics.Elapsed(rootStart), roots[i] ? 1 : 0));
+                        diagnostics.Report(
+                            std::format("root-done={} {} ok={}", i, diagnostics.Elapsed(rootStart), roots[i] ? 1 : 0));
                         preparedRoots.fetch_add(1);
                         if (prepareProgress)
                             prepareProgress(preparedRoots.load(), symbols.size());
@@ -203,7 +207,8 @@ namespace Animate::Publisher {
                     } catch (...) {
                         recordError(i);
                     }
-                    diagnostics.Report(std::format("root-done={} {} ok={}", i, diagnostics.Elapsed(rootStart), roots[i] ? 1 : 0));
+                    diagnostics.Report(
+                        std::format("root-done={} {} ok={}", i, diagnostics.Elapsed(rootStart), roots[i] ? 1 : 0));
                     preparedRoots.fetch_add(1);
                     if (prepareProgress)
                         prepareProgress(preparedRoots.load(), symbols.size());
@@ -225,17 +230,22 @@ namespace Animate::Publisher {
 
             PreparedSymbol* root = roots[i];
             if (!root) {
-                throw FCM::FCMPluginException(symbols[i].library_item, FCM::FCMPluginException::Reason::SYMBOL_EXPORT_FAIL);
+                throw FCM::FCMPluginException(symbols[i].library_item,
+                                              FCM::FCMPluginException::Reason::SYMBOL_EXPORT_FAIL);
             }
 
             const auto commitRootStart = std::chrono::steady_clock::now();
             ResourceReference ref(CommitSymbol(*root));
-            diagnostics.Report(std::format("commit-root={} name={} {}", i, SymbolName(symbols[i]), diagnostics.Elapsed(commitRootStart)));
+            diagnostics.Report(std::format("commit-root={} name={} {}",
+                                           i,
+                                           SymbolName(symbols[i]),
+                                           diagnostics.Elapsed(commitRootStart)));
             if (!ref) {
-                throw FCM::FCMPluginException(symbols[i].library_item, FCM::FCMPluginException::Reason::SYMBOL_EXPORT_FAIL);
+                throw FCM::FCMPluginException(symbols[i].library_item,
+                                              FCM::FCMPluginException::Reason::SYMBOL_EXPORT_FAIL);
             }
 
-            if (root && root->cacheable && root->cacheKey != SymbolCacheKey {})
+            if (root && root->cacheable && root->cacheKey != SymbolCacheKey{})
                 m_rootCacheKeys[i] = root->cacheKey;
         }
 
@@ -261,12 +271,17 @@ namespace Animate::Publisher {
 
             SymbolContext context(root.payload.name, FromWriterType(root.payload.type));
             context.linkage_name = root.payload.linkage;
+            context.looping = root.payload.playback;
+            context.isMaskContent = root.payload.isMaskContent;
             auto prepared = std::make_unique<PreparedSymbol>(context);
-            prepared->required = true;
+            prepared->required.store(true);
+            prepared->writerRequired.store(true);
             PreparedSymbol* raw = prepared.get();
 
             if (!ApplyCachedPayload(*raw, root.key, root.payload, true)) {
-                diagnostics.ReportError(std::format("cached-root-failed name={} requests={}", SymbolName(context), root.payload.requests.size()));
+                diagnostics.ReportError(std::format("cached-root-failed name={} requests={}",
+                                                    SymbolName(context),
+                                                    root.payload.requests.size()));
                 return false;
             }
             raw->cacheLoaded = true;
@@ -291,9 +306,9 @@ namespace Animate::Publisher {
             cancellationPoint();
     }
 
-    void ResourcePublisher::GetExportSymbols(FCM::FCMListPtr libraryItems,
-                                             std::vector<SymbolContext>& result,
-                                             std::unordered_map<std::u16string, FCM::AutoPtr<DOM::ILibraryItem>>& itemsByName) {
+    void ResourcePublisher::GetExportSymbols(
+        FCM::FCMListPtr libraryItems, std::vector<SymbolContext>& result,
+        std::unordered_map<std::u16string, FCM::AutoPtr<DOM::ILibraryItem>>& itemsByName) {
         uint32_t itemCount = 0;
         libraryItems->Count(itemCount);
 
@@ -361,35 +376,35 @@ namespace Animate::Publisher {
 
     CachedSymbolRequest ResourcePublisher::DescribeRequest(const PreparedRequest& request) const {
         CachedSymbolRequest result;
-        result.key = request.cacheKey;
+        result.key = request.payloadKey;
+        result.callKey = request.callKey;
+
+        // Metadata belongs to the call site. The owner below only says which cached writer
+        // holds the bytes; it must not overwrite the requesting symbol's identity.
+        result.name = request.callName;
+        result.linkage = request.callLinkage;
+        result.playback = request.callPlayback;
+        result.isMaskContent = request.callIsMaskContent;
 
         switch (request.kind) {
             case PreparedRequest::Kind::Symbol:
                 result.kind = CachedSymbolRequest::Kind::Symbol;
                 if (request.symbol && request.symbol->context) {
-                    // Use the identity under which the payload is stored. A library symbol can be
-                    // prepared many times with different per-instance looping/slicing contexts;
-                    // those variants dedupe to one writer, whose payload lives under the owner's
-                    // key. Re-deriving the call-site key here made every deduped variant miss.
+                    // A library symbol can be prepared many times with different per-instance
+                    // contexts; those variants dedupe to one writer whose payload lives under
+                    // the owner's key. Keep both identities separate so replay can load the
+                    // owner writer while rebuilding the original call-site context.
                     result.key = request.symbol->cacheKey;
-                    result.name = request.symbol->context->name;
-                    result.linkage = request.symbol->context->linkage_name;
-                    result.required = request.symbol->required;
+                    result.required = request.callRequired;
                     result.provisional = request.symbol->provisional;
-                    if (request.symbol->context)
-                        result.playback = request.symbol->context->looping;
                 }
                 break;
 
             case PreparedRequest::Kind::Resource:
                 result.kind = CachedSymbolRequest::Kind::Resource;
                 if (request.resource && request.resource->context) {
-                    // Use the identity under which the resource payload is stored. The call-site
-                    // derived request.cacheKey differs when identical inline objects dedupe.
                     result.key = request.resource->cacheKey;
-                    result.name = request.resource->context->name;
-                    result.linkage = request.resource->context->linkage_name;
-                    result.required = request.resource->required;
+                    result.required = request.callRequired;
                     result.provisional = request.resource->provisional;
                 }
                 break;
@@ -412,36 +427,65 @@ namespace Animate::Publisher {
             return;
 
         PreparedRequest stored = request;
-        if (stored.cacheKey == SymbolCacheKey {})
-            stored.cacheKey = NextRequestKey();
+        if (stored.callKey == SymbolCacheKey{})
+            stored.callKey = NextRequestKey();
+
+        // Replayed calls carry their original call-site metadata. Replacing it with the
+        // deduplicated owner's context made a cached child mutate on every warm publish.
+        if (!stored.callMetadataFromCache) {
+            const SymbolContext* callSite = sink.back()->context.get();
+            if (request.kind == PreparedRequest::Kind::Symbol && request.symbol && request.symbol->context)
+                callSite = request.symbol->context.get();
+            else if (request.kind == PreparedRequest::Kind::Resource && request.resource && request.resource->context)
+                callSite = request.resource->context.get();
+
+            if (callSite) {
+                stored.callName = callSite->name;
+                stored.callLinkage = callSite->linkage_name;
+                stored.callPlayback = callSite->looping;
+                stored.callIsMaskContent = callSite->isMaskContent;
+            }
+        }
+
         sink.back()->requests.push_back(stored);
     }
 
-    ResourcePublisher::PreparedResource* ResourcePublisher::PrepareCachedResource(const CachedSymbolRequest& request, bool required) {
+    ResourcePublisher::PreparedResource* ResourcePublisher::PrepareCachedResource(const CachedSymbolRequest& request,
+                                                                                  bool required) {
         ISymbolCacheProvider* cache = SymbolCache();
         if (!cache || !cache->IsEnabled())
             return nullptr;
 
+        const SymbolCacheKey payloadKey = request.key;
+        if (payloadKey == SymbolCacheKey{})
+            return nullptr;
+
         {
             std::lock_guard<std::mutex> lock(m_prepareMutex);
-            auto existing = m_cachedResourceClaims.find(request.key);
+            auto existing = m_cachedResourceClaims.find(payloadKey);
             if (existing != m_cachedResourceClaims.end()) {
-                existing->second->required = existing->second->required || required;
+                existing->second->required.fetch_or(required);
                 return existing->second;
             }
         }
 
         CachedSymbolPayload payload;
-        if (!cache->TryLoad(request.key, payload) || (payload.type != WriterType::Graphic && payload.type != WriterType::TextField)) {
+        if (!cache->TryLoad(request.key, payload) ||
+            (payload.type != WriterType::Graphic && payload.type != WriterType::TextField)) {
             return nullptr;
         }
 
-        SymbolContext::SymbolType type = payload.type == WriterType::Graphic ? SymbolContext::SymbolType::Graphic : SymbolContext::SymbolType::Unknown;
-        auto resource = std::make_unique<PreparedInline>(SymbolContext(request.name, type));
-        resource->context->linkage_name = request.linkage;
-        resource->required = required || payload.required;
+        SymbolContext::SymbolType type = payload.type == WriterType::Graphic ? SymbolContext::SymbolType::Graphic
+                                                                             : SymbolContext::SymbolType::Unknown;
+        // Inline dedupe belongs to the captured owner. Request metadata is recorded separately
+        // and must not change which writer the cold build would have shared.
+        auto resource = std::make_unique<PreparedInline>(SymbolContext(payload.name, type));
+        resource->context->linkage_name = payload.linkage;
+        resource->context->looping = payload.playback;
+        resource->context->isMaskContent = payload.isMaskContent;
+        resource->required.store(required || payload.required);
         resource->hasContent = payload.hasContent;
-        resource->cacheKey = request.key;
+        resource->cacheKey = payloadKey;
         resource->cacheable = true;
 
         wk::Ref<IDisplayObjectWriter> writer;
@@ -450,24 +494,52 @@ namespace Animate::Publisher {
 
         resource->writer = writer;
         resource->hash = writer->HashCode();
-        resource->provisional = AllocateProvisional();
 
-        PreparedResource* raw = resource.get();
+        // Cold builds deduplicate inline shapes/textfields by {context, hash}. Replay must
+        // apply the same rule: request.key is a parent-local ordinal, so two parents that
+        // recorded the same authored shape under different ordinals would otherwise create two
+        // writers and commit the subtree twice.
+        ResourceClaim claim;
+        bool owner = false;
+        std::shared_ptr<std::promise<PreparedResource*>> promise;
         {
             std::lock_guard<std::mutex> lock(m_prepareMutex);
-            m_prepared.push_back(std::move(resource));
-            m_cachedResourceClaims.emplace(request.key, raw);
+            auto& claims = m_inlineClaims[(size_t) writer->Type()];
+            const InlineClaimKey inlineKey{*resource->context, resource->hash};
+            auto existing = claims.find(inlineKey);
+            if (existing != claims.end()) {
+                claim = existing->second;
+                claim.resource->required.fetch_or(required);
+            } else {
+                claim.resource = resource.get();
+                promise = std::make_shared<std::promise<PreparedResource*>>();
+                claim.future = promise->get_future().share();
+                claims.emplace(inlineKey, claim);
+                m_prepared.push_back(std::move(resource));
+                claim.resource->provisional = AllocateProvisional();
+                owner = true;
+            }
+            m_cachedResourceClaims.emplace(payloadKey, claim.resource);
         }
-        return raw;
+
+        if (!owner)
+            return claim.future.valid() ? claim.future.get() : claim.resource;
+
+        promise->set_value(claim.resource);
+        return claim.resource;
     }
 
-    bool ResourcePublisher::ApplyCachedPayload(PreparedSymbol& prepared, const SymbolCacheKey& key, const CachedSymbolPayload& payload, bool required) {
+    bool ResourcePublisher::ApplyCachedPayload(PreparedSymbol& prepared, const SymbolCacheKey& payloadKey,
+                                               const CachedSymbolPayload& payload, bool required) {
         ISymbolCacheProvider* cache = SymbolCache();
         if (!cache || !cache->IsEnabled())
             return false;
+        if (payloadKey == SymbolCacheKey{})
+            return false;
 
         wk::Ref<IDisplayObjectWriter> writer;
-        if (!diagnostics.Measure(PublisherDiagnostics::Stage::Restore, [&] { return cache->RestoreWriter(payload, *prepared.context, writer); }))
+        if (!diagnostics.Measure(PublisherDiagnostics::Stage::Restore,
+                                 [&] { return cache->RestoreWriter(payload, *prepared.context, writer); }))
             return false;
 
         {
@@ -475,10 +547,13 @@ namespace Animate::Publisher {
             prepared.writer = writer;
             prepared.hash = writer->Type() == WriterType::MovieClip ? 0 : writer->HashCode();
             prepared.hasContent = payload.hasContent;
-            prepared.required = required || payload.required;
+            prepared.required.fetch_or(required || payload.required);
+            prepared.writerRequired.store(required || payload.required);
         }
 
-        prepared.cacheKey = key;
+        // Objects dedupe by payload owner, exactly as in a fresh build. Call-site metadata is
+        // carried in each request; it must not split objects that cold would have shared.
+        prepared.cacheKey = payloadKey;
         prepared.cacheable = true;
         if (prepared.provisional == ResourceReference::Null)
             prepared.provisional = AllocateProvisional();
@@ -517,7 +592,16 @@ namespace Animate::Publisher {
                     if (request.provisional != ResourceReference::Null)
                         provisionalRemap[request.provisional] = child->provisional;
                     if (child->CanReference(requestRequired)) {
-                        RecordRequest(PreparedRequest {PreparedRequest::Kind::Symbol, child, nullptr, nullptr, request.key});
+                        RecordRequest(PreparedRequest{PreparedRequest::Kind::Symbol,
+                                                      child,
+                                                      nullptr,
+                                                      nullptr,
+                                                      request.key,
+                                                      request.callKey,
+                                                      request.name,
+                                                      request.linkage,
+                                                      request.playback,
+                                                      request.isMaskContent});
                     }
                     break;
                 }
@@ -532,7 +616,16 @@ namespace Animate::Publisher {
                     if (request.provisional != ResourceReference::Null)
                         provisionalRemap[request.provisional] = child->provisional;
                     if (child->CanReference(requestRequired)) {
-                        RecordRequest(PreparedRequest {PreparedRequest::Kind::Resource, nullptr, child, nullptr, request.key});
+                        RecordRequest(PreparedRequest{PreparedRequest::Kind::Resource,
+                                                      nullptr,
+                                                      child,
+                                                      nullptr,
+                                                      request.key,
+                                                      request.callKey,
+                                                      request.name,
+                                                      request.linkage,
+                                                      request.playback,
+                                                      request.isMaskContent});
                     }
                     break;
                 }
@@ -570,7 +663,8 @@ namespace Animate::Publisher {
         return true;
     }
 
-    ResourcePublisher::PreparedSymbol* ResourcePublisher::PrepareCachedSymbol(const CachedSymbolRequest& request, bool required) {
+    ResourcePublisher::PreparedSymbol* ResourcePublisher::PrepareCachedSymbol(const CachedSymbolRequest& request,
+                                                                              bool required) {
         ISymbolCacheProvider* cache = SymbolCache();
         if (!cache || !cache->IsEnabled())
             return nullptr;
@@ -587,43 +681,114 @@ namespace Animate::Publisher {
         // required aggregation and fallback-to-host behavior as fresh builds.
         SymbolContext context(symbolItem);
         context.looping = request.playback;
+        context.isMaskContent = request.isMaskContent;
         return PrepareSymbol(context, symbolItem, required);
     }
 
-    ResourcePublisher::PreparedSymbol* ResourcePublisher::PrepareReplayedSymbol(const CachedSymbolRequest& request, bool required) {
+    ResourcePublisher::PreparedSymbol* ResourcePublisher::PrepareReplayedSymbol(const CachedSymbolRequest& request,
+                                                                                bool required) {
         ISymbolCacheProvider* cache = SymbolCache();
         if (!cache || !cache->IsEnabled())
             return nullptr;
 
+        const SymbolCacheKey payloadKey = request.key;
+        if (payloadKey == SymbolCacheKey{})
+            return nullptr;
+
+        PreparedSymbol* existing = nullptr;
         {
             std::lock_guard<std::mutex> lock(m_prepareMutex);
-            auto existing = m_cachedSymbolClaims.find(request.key);
-            if (existing != m_cachedSymbolClaims.end()) {
-                existing->second->required = existing->second->required || required;
-                return existing->second;
+            auto found = m_cachedSymbolClaims.find(payloadKey);
+            if (found != m_cachedSymbolClaims.end())
+                existing = found->second;
+        }
+        if (existing) {
+            existing->required.fetch_or(required);
+            if (required && !existing->writerRequired.load()) {
+                auto item = m_itemsByName.find(existing->context->name);
+                if (item != m_itemsByName.end()) {
+                    FCM::AutoPtr<DOM::LibraryItem::ISymbolItem> symbolItem = item->second;
+                    if (symbolItem)
+                        RebuildSymbolIfRequired(*existing, symbolItem);
+                }
             }
+            return existing;
         }
 
         CachedSymbolPayload payload;
         if (!cache->TryLoad(request.key, payload))
             return nullptr;
 
-        SymbolContext context(request.name, FromWriterType(payload.type));
-        context.linkage_name = request.linkage;
-        context.looping = request.playback;
-        auto prepared = std::make_unique<PreparedSymbol>(context);
-        prepared->required = required || payload.required;
-        PreparedSymbol* raw = prepared.get();
+        // Replaying a payload captured from a non-required call site would keep its static
+        // writer even when this call site needs a reference. Use the normal fresh path so
+        // required propagation and recorded requests match a cold build.
+        if (required && !payload.required)
+            return PrepareCachedSymbol(request, required);
+
+        // A call site may point at a deduplicated owner. Rebuild that owner from its payload
+        // identity; the call-site identity remains on the request stored below.
+        SymbolContext context(payload.name, FromWriterType(payload.type));
+        context.linkage_name = payload.linkage;
+        context.looping = payload.playback;
+        context.isMaskContent = payload.isMaskContent;
+
+        // Cold builds dedupe library symbols by SymbolContext. Replay must use the same claim
+        // map, otherwise two parents that recorded the same symbol under different payload
+        // keys create separate owners and commit the subtree twice.
+        bool reuseExisting = false;
         {
             std::lock_guard<std::mutex> lock(m_prepareMutex);
-            m_symbols.push_back(std::move(prepared));
-            m_cachedSymbolClaims.emplace(request.key, raw);
+            reuseExisting = m_symbolClaims.find(context) != m_symbolClaims.end();
+        }
+        if (reuseExisting)
+            return PrepareCachedSymbol(request, required);
+
+        auto prepared = std::make_unique<PreparedSymbol>(context);
+        prepared->required.store(required || payload.required);
+        prepared->writerRequired.store(required || payload.required);
+
+        ResourceClaim claim;
+        claim.resource = prepared.get();
+        std::shared_ptr<std::promise<PreparedResource*>> promise;
+        bool owner = false;
+        {
+            std::lock_guard<std::mutex> lock(m_prepareMutex);
+            auto [it, inserted] = m_symbolClaims.emplace(context, claim);
+            if (inserted) {
+                promise = std::make_shared<std::promise<PreparedResource*>>();
+                it->second.future = promise->get_future().share();
+                claim = it->second;
+                m_symbols.push_back(std::move(prepared));
+                owner = true;
+            } else {
+                claim = it->second;
+                claim.resource->required.fetch_or(required);
+            }
+            m_cachedSymbolClaims.emplace(payloadKey, static_cast<PreparedSymbol*>(claim.resource));
         }
 
-        if (!ApplyCachedPayload(*raw, request.key, payload, required))
+        if (!owner) {
+            PreparedSymbol* raw = claim.future.valid() ? static_cast<PreparedSymbol*>(claim.future.get())
+                                                       : static_cast<PreparedSymbol*>(claim.resource);
+            if (raw && required && !raw->writerRequired.load()) {
+                auto item = m_itemsByName.find(raw->context->name);
+                if (item != m_itemsByName.end()) {
+                    FCM::AutoPtr<DOM::LibraryItem::ISymbolItem> symbolItem = item->second;
+                    if (symbolItem)
+                        RebuildSymbolIfRequired(*raw, symbolItem);
+                }
+            }
+            return raw;
+        }
+
+        PreparedSymbol* raw = static_cast<PreparedSymbol*>(claim.resource);
+        if (!ApplyCachedPayload(*raw, request.key, payload, required)) {
+            promise->set_value(nullptr);
             return nullptr;
+        }
 
         raw->cacheLoaded = true;
+        promise->set_value(raw);
         return raw;
     }
 
@@ -637,9 +802,8 @@ namespace Animate::Publisher {
         return PrepareSymbol(symbol, item, true);
     }
 
-    ResourcePublisher::PreparedSymbol* ResourcePublisher::PrepareSymbol(SymbolContext& symbol,
-                                                                        const FCM::AutoPtr<DOM::LibraryItem::ISymbolItem>& item,
-                                                                        bool required) {
+    ResourcePublisher::PreparedSymbol* ResourcePublisher::PrepareSymbol(
+        SymbolContext& symbol, const FCM::AutoPtr<DOM::LibraryItem::ISymbolItem>& item, bool required) {
         CheckCancellation();
         ResourceClaim claim;
         bool owner = false;
@@ -654,10 +818,11 @@ namespace Animate::Publisher {
 
                 // "Required" is a property of every call site, not of the thread that won the
                 // claim. Aggregate it so the static/movieclip choice is order independent.
-                claim.resource->required = claim.resource->required || required;
+                claim.resource->required.fetch_or(required);
             } else {
                 auto prepared = std::make_unique<PreparedSymbol>(symbol);
-                prepared->required = required;
+                prepared->required.store(required);
+                prepared->writerRequired.store(false);
 
                 PreparedSymbol* raw = prepared.get();
                 m_symbols.push_back(std::move(prepared));
@@ -676,7 +841,8 @@ namespace Animate::Publisher {
             // A thread that owns the host mutex must never block here: the owning thread needs
             // that same mutex to finish the symbol. Fail fast instead of hanging.
             if (FCM::HostLifetimeLock::Depth() != 0) {
-                throw std::runtime_error("Waiting on symbol '" + FCM::Locale::ToUtf8(symbol.name) + "' while holding the host mutex");
+                throw std::runtime_error("Waiting on symbol '" + FCM::Locale::ToUtf8(symbol.name) +
+                                         "' while holding the host mutex");
             }
 
             if (claim.future.wait_for(std::chrono::minutes(10)) != std::future_status::ready) {
@@ -703,7 +869,8 @@ namespace Animate::Publisher {
         if (cache && cache->IsEnabled()) {
             const auto keyStart = std::chrono::steady_clock::now();
             diagnostics.Report(std::format("symbol-key-start name={}", name));
-            const SymbolCacheKey key = diagnostics.Measure(PublisherDiagnostics::Stage::Key, [&] { return cache->KeyForSymbol(symbol); });
+            const SymbolCacheKey key =
+                diagnostics.Measure(PublisherDiagnostics::Stage::Key, [&] { return cache->KeyForSymbol(symbol); });
             diagnostics.Report(std::format("symbol-key-done name={} {}", name, diagnostics.Elapsed(keyStart)));
 
             // Reuse this key in BuildSymbol(); KeyForSymbol() hashes the XFL symbol subtree and
@@ -715,16 +882,31 @@ namespace Animate::Publisher {
             const auto loadStart = std::chrono::steady_clock::now();
             diagnostics.Report(std::format("symbol-load-start name={}", name));
             const bool loaded = cache->TryLoad(key, payload);
-            diagnostics.Report(
-                std::format("symbol-load-done name={} {} hit={} requests={}", name, diagnostics.Elapsed(loadStart), loaded ? 1 : 0, payload.requests.size()));
+            diagnostics.Report(std::format("symbol-load-done name={} {} hit={} requests={}",
+                                           name,
+                                           diagnostics.Elapsed(loadStart),
+                                           loaded ? 1 : 0,
+                                           payload.requests.size()));
 
             if (loaded && (!required || payload.required)) {
                 const auto replayStart = std::chrono::steady_clock::now();
-                diagnostics.Report(std::format("symbol-replay-start name={} requests={}", name, payload.requests.size()));
-                const bool replayed =
-                    diagnostics.Measure(PublisherDiagnostics::Stage::Replay, [&] { return ApplyCachedPayload(*prepared, key, payload, required); });
-                diagnostics.Report(std::format("symbol-replay-done name={} {} ok={}", name, diagnostics.Elapsed(replayStart), replayed ? 1 : 0));
+                diagnostics.Report(
+                    std::format("symbol-replay-start name={} requests={}", name, payload.requests.size()));
+                const bool replayed = diagnostics.Measure(PublisherDiagnostics::Stage::Replay, [&] {
+                    return ApplyCachedPayload(*prepared, key, payload, required);
+                });
+                diagnostics.Report(std::format("symbol-replay-done name={} {} ok={}",
+                                               name,
+                                               diagnostics.Elapsed(replayStart),
+                                               replayed ? 1 : 0));
                 if (replayed) {
+                    // A replayed reference addresses the same payload key. Register this
+                    // object so PrepareReplayedSymbol() reuses it instead of creating a second
+                    // owner and committing the same subtree again.
+                    {
+                        std::lock_guard<std::mutex> lock(m_prepareMutex);
+                        m_cachedSymbolClaims.emplace(key, prepared);
+                    }
                     prepared->cacheLoaded = true;
                     promise->set_value(prepared);
                     return prepared;
@@ -742,14 +924,29 @@ namespace Animate::Publisher {
             // later doubled the entire build for every named graphic instance. Aggregated
             // "required" from later call sites is still handled below.
             const auto buildStart = std::chrono::steady_clock::now();
-            diagnostics.Report(std::format("symbol-build-start name={}", name));
-            result = diagnostics.Measure(PublisherDiagnostics::Stage::FreshBuild, [&] { return BuildSymbol(*prepared, item, required, true); });
-            diagnostics.Report(std::format("symbol-build-done name={} {}", name, diagnostics.Elapsed(buildStart)));
+            diagnostics.Report(std::format("symbol-build-start name={} mask={} required={}",
+                                           name,
+                                           symbol.isMaskContent ? 1 : 0,
+                                           required ? 1 : 0));
+            result = diagnostics.Measure(PublisherDiagnostics::Stage::FreshBuild,
+                                         [&] { return BuildSymbol(*prepared, item, required, true); });
+            int writerType = -1;
+            {
+                std::lock_guard<std::mutex> lock(prepared->writerMutex);
+                if (prepared->writer)
+                    writerType = static_cast<int>(prepared->writer->Type());
+            }
+            diagnostics.Report(std::format("symbol-build-done name={} mask={} required={} type={} {}",
+                                           name,
+                                           symbol.isMaskContent ? 1 : 0,
+                                           required ? 1 : 0,
+                                           writerType,
+                                           diagnostics.Elapsed(buildStart)));
 
             bool needsRebuild;
             {
                 std::lock_guard<std::mutex> lock(m_prepareMutex);
-                needsRebuild = prepared->required;
+                needsRebuild = prepared->required.load() && !prepared->writerRequired.load();
             }
 
             // A required reference may have arrived between claim insertion and this point
@@ -764,10 +961,9 @@ namespace Animate::Publisher {
         return static_cast<PreparedSymbol*>(result);
     }
 
-    ResourcePublisher::PreparedResource* ResourcePublisher::BuildSymbol(PreparedSymbol& prepared,
-                                                                        const FCM::AutoPtr<DOM::LibraryItem::ISymbolItem>& item,
-                                                                        bool required,
-                                                                        bool initial) {
+    ResourcePublisher::PreparedResource* ResourcePublisher::BuildSymbol(
+        PreparedSymbol& prepared, const FCM::AutoPtr<DOM::LibraryItem::ISymbolItem>& item, bool required,
+        bool initial) {
         CheckCancellation();
 
         struct SinkGuard {
@@ -795,14 +991,15 @@ namespace Animate::Publisher {
             if (ISymbolCacheProvider* cache = SymbolCache(); cache && cache->IsEnabled()) {
                 // PrepareSymbol() may already have derived this key for the load attempt. Hashing
                 // the XFL symbol subtree twice per build was pure overhead on cold publishes.
-                if (!prepared.cacheable || prepared.cacheKey == SymbolCacheKey {}) {
+                if (!prepared.cacheable || prepared.cacheKey == SymbolCacheKey{}) {
                     const auto cacheKeyStart = std::chrono::steady_clock::now();
-                    prepared.cacheKey = diagnostics.Measure(PublisherDiagnostics::Stage::Key, [&] { return cache->KeyForSymbol(*prepared.context); });
+                    prepared.cacheKey = diagnostics.Measure(PublisherDiagnostics::Stage::Key,
+                                                            [&] { return cache->KeyForSymbol(*prepared.context); });
                     prepared.cacheable = true;
                     diagnostics.Report(std::format("build-key name={} {}", name, diagnostics.Elapsed(cacheKeyStart)));
                 }
             } else {
-                prepared.cacheKey = SymbolCacheKey {};
+                prepared.cacheKey = SymbolCacheKey{};
                 prepared.cacheable = false;
             }
 
@@ -825,7 +1022,8 @@ namespace Animate::Publisher {
                     prepared.hash = 0;
                     prepared.hasContent = false;
                 }
-                prepared.required = true;
+                prepared.required.store(true);
+                prepared.writerRequired.store(true);
                 return nullptr;
             }
 
@@ -848,8 +1046,10 @@ namespace Animate::Publisher {
                 prepared.provisional = AllocateProvisional();
 
             // "required" only affects generation when the static-shape conversion was possible
-            prepared.required =
-                required || writer->Type() != WriterType::Graphic || !prepared.context->linkage_name.empty() || prepared.context->slicing.IsEnabled();
+            prepared.required.fetch_or(required);
+            prepared.writerRequired.store(required || writer->Type() != WriterType::Graphic ||
+                                          !prepared.context->linkage_name.empty() ||
+                                          prepared.context->slicing.IsEnabled());
         } catch (...) {
             throw;
         }
@@ -857,10 +1057,11 @@ namespace Animate::Publisher {
         return &prepared;
     }
 
-    void ResourcePublisher::RebuildSymbolIfRequired(PreparedSymbol& prepared, const FCM::AutoPtr<DOM::LibraryItem::ISymbolItem>& item) {
+    void ResourcePublisher::RebuildSymbolIfRequired(PreparedSymbol& prepared,
+                                                    const FCM::AutoPtr<DOM::LibraryItem::ISymbolItem>& item) {
         std::lock_guard<std::mutex> lock(prepared.generationMutex);
 
-        if (prepared.required)
+        if (prepared.writerRequired.load())
             return;
 
         // The first writer is discarded entirely, so its recorded requests must go too.
@@ -869,12 +1070,16 @@ namespace Animate::Publisher {
 
         const auto rebuildStart = std::chrono::steady_clock::now();
         diagnostics.Report(std::format("symbol-rebuild-start name={}", SymbolName(*prepared.context)));
-        diagnostics.Measure(PublisherDiagnostics::Stage::FreshBuild, [&] { return BuildSymbol(prepared, item, true, false); });
-        diagnostics.Report(std::format("symbol-rebuild-done name={} {}", SymbolName(*prepared.context), diagnostics.Elapsed(rebuildStart)));
+        diagnostics.Measure(PublisherDiagnostics::Stage::FreshBuild,
+                            [&] { return BuildSymbol(prepared, item, true, false); });
+        diagnostics.Report(std::format("symbol-rebuild-done name={} {}",
+                                       SymbolName(*prepared.context),
+                                       diagnostics.Elapsed(rebuildStart)));
         prepared.cacheLoaded = false;
     }
 
-    ResourceReference ResourcePublisher::AddLibraryItem(SymbolContext& symbol, const FCM::AutoPtr<DOM::ILibraryItem>& item, bool required) {
+    ResourceReference ResourcePublisher::AddLibraryItem(SymbolContext& symbol,
+                                                        const FCM::AutoPtr<DOM::ILibraryItem>& item, bool required) {
         CheckCancellation();
         FCM::AutoPtr<DOM::LibraryItem::ISymbolItem> symbol_item = item;
 
@@ -889,7 +1094,7 @@ namespace Animate::Publisher {
             if (!prepared->CanReference(required))
                 return ResourceReference();
 
-            RecordRequest(PreparedRequest {PreparedRequest::Kind::Symbol, prepared, nullptr, nullptr});
+            RecordRequest(PreparedRequest{PreparedRequest::Kind::Symbol, prepared, nullptr, nullptr, {}, {}, required});
             return ResourceReference(prepared->provisional);
         }
 
@@ -900,9 +1105,8 @@ namespace Animate::Publisher {
         throw FCM::FCMPluginException(symbol, FCM::FCMPluginException::Reason::UNKNOWN_LIBRARY_ITEM);
     }
 
-    ResourceReference ResourcePublisher::PrepareMediaSymbol(SymbolContext& symbol,
-                                                            const FCM::AutoPtr<DOM::LibraryItem::IMediaItem>& media_item,
-                                                            bool required) {
+    ResourceReference ResourcePublisher::PrepareMediaSymbol(
+        SymbolContext& symbol, const FCM::AutoPtr<DOM::LibraryItem::IMediaItem>& media_item, bool required) {
         CheckCancellation();
         FCM::AutoPtr<FCM::IFCMUnknown> unknownMedia;
         {
@@ -916,9 +1120,9 @@ namespace Animate::Publisher {
 
         const SymbolCacheKey requestKey = NextRequestKey();
         auto resource = std::make_unique<PreparedInline>(symbol);
-        resource->required = required;
+        resource->required.store(required);
         resource->cacheKey = requestKey;
-        resource->cacheable = requestKey != SymbolCacheKey {};
+        resource->cacheable = requestKey != SymbolCacheKey{};
 
         wk::Ref<SharedShapeWriter> writer = m_writer.AddShape(*resource->context);
         resource->writer = writer;
@@ -930,7 +1134,7 @@ namespace Animate::Publisher {
         if (!prepared || !prepared->CanReference(required))
             return ResourceReference();
 
-        RecordRequest(PreparedRequest {PreparedRequest::Kind::Resource, nullptr, prepared, nullptr});
+        RecordRequest(PreparedRequest{PreparedRequest::Kind::Resource, nullptr, prepared, nullptr, {}, {}, required});
         return ResourceReference(prepared->provisional);
     }
 
@@ -955,17 +1159,17 @@ namespace Animate::Publisher {
             }
         }
 
-        RecordRequest(PreparedRequest {PreparedRequest::Kind::Modifier, nullptr, nullptr, modifier});
+        RecordRequest(PreparedRequest{PreparedRequest::Kind::Modifier, nullptr, nullptr, modifier, {}, {}, true});
         return ResourceReference(modifier->provisional);
     }
 
-    ResourceReference ResourcePublisher::AddTextField(SymbolContext& symbol,
-                                                      const FCM::AutoPtr<DOM::FrameElement::IClassicText>& textfieldData,
-                                                      const std::optional<FCM::FCMListPtr>& filters) {
+    ResourceReference ResourcePublisher::AddTextField(
+        SymbolContext& symbol, const FCM::AutoPtr<DOM::FrameElement::IClassicText>& textfieldData,
+        const std::optional<FCM::FCMListPtr>& filters) {
         const SymbolCacheKey requestKey = NextRequestKey();
         auto resource = std::make_unique<PreparedInline>(symbol);
         resource->cacheKey = requestKey;
-        resource->cacheable = requestKey != SymbolCacheKey {};
+        resource->cacheable = requestKey != SymbolCacheKey{};
 
         wk::Ref<SharedTextFieldWriter> writer = m_writer.AddTextField(*resource->context);
         resource->writer = writer;
@@ -1019,16 +1223,20 @@ namespace Animate::Publisher {
         if (!prepared || !prepared->CanReference(true))
             return ResourceReference();
 
-        RecordRequest(PreparedRequest {PreparedRequest::Kind::Resource, nullptr, prepared, nullptr});
+        RecordRequest(PreparedRequest{PreparedRequest::Kind::Resource, nullptr, prepared, nullptr, {}, {}, true});
         return ResourceReference(prepared->provisional);
     }
 
-    ResourceReference ResourcePublisher::AddGroup(SymbolContext& symbol, const StaticElementsGroup& elements, bool required) {
+    ResourceReference ResourcePublisher::AddGroup(SymbolContext& symbol, const StaticElementsGroup& elements,
+                                                  bool required) {
         const SymbolCacheKey requestKey = NextRequestKey();
-        auto resource = std::make_unique<PreparedInline>(SymbolContext(symbol.name, SymbolContext::SymbolType::Graphic));
-        resource->required = required;
+        SymbolContext context(symbol.name, SymbolContext::SymbolType::Graphic);
+        context.isMaskContent = symbol.isMaskContent;
+
+        auto resource = std::make_unique<PreparedInline>(context);
+        resource->required.store(required);
         resource->cacheKey = requestKey;
-        resource->cacheable = requestKey != SymbolCacheKey {};
+        resource->cacheable = requestKey != SymbolCacheKey{};
 
         wk::Ref<SharedShapeWriter> writer = m_writer.AddShape(*resource->context);
         resource->writer = writer;
@@ -1039,11 +1247,12 @@ namespace Animate::Publisher {
         if (!prepared || !prepared->CanReference(required))
             return ResourceReference();
 
-        RecordRequest(PreparedRequest {PreparedRequest::Kind::Resource, nullptr, prepared, nullptr});
+        RecordRequest(PreparedRequest{PreparedRequest::Kind::Resource, nullptr, prepared, nullptr, {}, {}, required});
         return ResourceReference(prepared->provisional);
     }
 
-    ResourcePublisher::PreparedResource* ResourcePublisher::PrepareResource(std::unique_ptr<PreparedResource> resource, bool deduplicate) {
+    ResourcePublisher::PreparedResource* ResourcePublisher::PrepareResource(std::unique_ptr<PreparedResource> resource,
+                                                                            bool deduplicate) {
         resource->writer->PreFinalize();
 
         WriterType type = resource->writer->Type();
@@ -1059,6 +1268,8 @@ namespace Animate::Publisher {
             {
                 std::lock_guard<std::mutex> lock(m_prepareMutex);
                 m_prepared.push_back(std::move(resource));
+                if (raw->cacheable && raw->cacheKey != SymbolCacheKey{})
+                    m_cachedResourceClaims.emplace(raw->cacheKey, raw);
             }
 
             return raw;
@@ -1072,12 +1283,13 @@ namespace Animate::Publisher {
             std::lock_guard<std::mutex> lock(m_prepareMutex);
 
             auto& claims = m_inlineClaims[(size_t) type];
-            auto cached = claims.find(resource->hash);
+            const InlineClaimKey key{*resource->context, resource->hash};
+            auto cached = claims.find(key);
             if (cached != claims.end()) {
                 claim = cached->second;
 
                 // Same aggregate rule as library symbols
-                claim.resource->required = claim.resource->required || resource->required;
+                claim.resource->required.fetch_or(resource->required.load());
             } else {
                 PreparedResource* raw = resource.get();
                 m_prepared.push_back(std::move(resource));
@@ -1085,7 +1297,7 @@ namespace Animate::Publisher {
                 promise = std::make_shared<std::promise<PreparedResource*>>();
                 claim.resource = raw;
                 claim.future = promise->get_future().share();
-                claims.emplace(raw->hash, claim);
+                claims.emplace(InlineClaimKey{*raw->context, raw->hash}, claim);
 
                 raw->provisional = AllocateProvisional();
                 owner = true;
@@ -1105,18 +1317,21 @@ namespace Animate::Publisher {
         if (!cache || !cache->IsEnabled() || !resource.cacheable || !resource.writer || !resource.context)
             return false;
 
-        payload = CachedSymbolPayload {};
+        payload = CachedSymbolPayload{};
         payload.type = resource.writer->Type();
         payload.hasContent = resource.hasContent;
-        payload.required = resource.required;
+        payload.required = resource.required.load();
         payload.name = resource.context->name;
         payload.linkage = resource.context->linkage_name;
+        payload.playback = resource.context->looping;
+        payload.isMaskContent = resource.context->isMaskContent;
 
         if (resource.category == PreparedResource::Category::Symbol) {
             const auto& symbol = static_cast<const PreparedSymbol&>(resource);
             payload.requests.reserve(symbol.requests.size());
             for (const PreparedRequest& request : symbol.requests) {
-                payload.requests.push_back(DescribeRequest(request));
+                CachedSymbolRequest described = DescribeRequest(request);
+                payload.requests.push_back(std::move(described));
             }
         }
 
@@ -1194,7 +1409,8 @@ namespace Animate::Publisher {
         std::optional<CachedSymbolPayload> cachedPayload;
         if (resource.cacheable && !resource.cacheLoaded) {
             CachedSymbolPayload payload;
-            if (diagnostics.Measure(PublisherDiagnostics::Stage::CommitCapture, [&] { return CaptureCachedResource(resource, payload); }))
+            if (diagnostics.Measure(PublisherDiagnostics::Stage::CommitCapture,
+                                    [&] { return CaptureCachedResource(resource, payload); }))
                 cachedPayload.emplace(std::move(payload));
         }
 
@@ -1225,8 +1441,9 @@ namespace Animate::Publisher {
             identifier = library_pair->second;
         }
 
-        bool writer_success = diagnostics.Measure(PublisherDiagnostics::Stage::CommitFinalize,
-                                                  [&] { return resource.writer->Finalize(identifier, resource.required, !in_library); });
+        bool writer_success = diagnostics.Measure(PublisherDiagnostics::Stage::CommitFinalize, [&] {
+            return resource.writer->Finalize(identifier, resource.required.load(), !in_library);
+        });
         if (!writer_success && !in_library) {
             m_id--;
         }

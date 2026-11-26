@@ -28,7 +28,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -40,7 +39,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {3D45198B-1ECD-4731-A71C-A8C4897F1B1C}
          */
-        FCM::ConstFCMIID IID_IGEOMETRIC_TWEENER = {0x3d45198b, 0x1ecd, 0x4731, {0xa7, 0x1c, 0xa8, 0xc4, 0x89, 0x7f, 0x1b, 0x1c}};
+        FCM::ConstFCMIID IID_IGEOMETRIC_TWEENER = {0x3d45198b,
+                                                   0x1ecd,
+                                                   0x4731,
+                                                   {0xa7, 0x1c, 0xa8, 0xc4, 0x89, 0x7f, 0x1b, 0x1c}};
     }
 
     /* -------------------------------------------------- Class Declaration */
@@ -70,7 +72,8 @@ namespace Animate {
              *
              * @return On success, FCM_SUCCESS is returned, else an error code is returned.
              */
-            virtual FCM::Result _FCMCALL GetGeometricTransform(PITween pTween, FCM::U_Int32 offset, Utils::MATRIX2D& geomMatrix) = 0;
+            virtual FCM::Result _FCMCALL GetGeometricTransform(PITween pTween, FCM::U_Int32 offset,
+                                                               Utils::MATRIX2D& geomMatrix) = 0;
         };
     }
 }

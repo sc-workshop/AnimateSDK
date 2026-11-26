@@ -29,7 +29,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -41,7 +40,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {DFA12563-76B3-4F88-9E04-FD150CB63968}
          */
-        FCM::ConstFCMIID IID_IFONT_TABLE_GENERATOR_SERVICE = {0xdfa12563, 0x76b3, 0x4f88, {0x9e, 0x4, 0xfd, 0x15, 0xc, 0xb6, 0x39, 0x68}};
+        FCM::ConstFCMIID IID_IFONT_TABLE_GENERATOR_SERVICE = {0xdfa12563,
+                                                              0x76b3,
+                                                              0x4f88,
+                                                              {0x9e, 0x4, 0xfd, 0x15, 0xc, 0xb6, 0x39, 0x68}};
     }
 
     /* -------------------------------------------------- Class Declaration */
@@ -76,8 +78,7 @@ namespace Animate {
              */
             virtual FCM::Result _FCMCALL CreateFontTable(const PIFLADocument& pFlaDoc,
                                                          FCM::CStringRep16 pCharacterString,
-                                                         FCM::CStringRep16 pFontName,
-                                                         FCM::CStringRep8 pFontStyle,
+                                                         FCM::CStringRep16 pFontName, FCM::CStringRep8 pFontStyle,
                                                          PIFontTable& pFontTable) = 0;
 
             /**
@@ -93,7 +94,8 @@ namespace Animate {
              *
              * @return On success, FCM_SUCCESS is returned, else an error code is returned.
              */
-            virtual FCM::Result _FCMCALL CreateFontTableForFontItem(const LibraryItem::PIFontItem& pFontItem, PIFontTable& pFontTable) = 0;
+            virtual FCM::Result _FCMCALL CreateFontTableForFontItem(const LibraryItem::PIFontItem& pFontItem,
+                                                                    PIFontTable& pFontTable) = 0;
         };
     }
 }

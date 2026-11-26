@@ -42,6 +42,8 @@
 
 #include <array>
 #include <atomic>
+#include <chrono>
+#include <condition_variable>
 #include <cstring>
 #include <deque>
 #include <exception>
@@ -143,8 +145,7 @@ namespace FCM {
 
             for (int spins = 0;; ++spins) {
                 uint32_t expected = 0;
-                if (m_owner.compare_exchange_weak(expected, me, std::memory_order_acquire,
-                                                  std::memory_order_relaxed)) {
+                if (m_owner.compare_exchange_weak(expected, me, std::memory_order_acquire, std::memory_order_relaxed)) {
                     m_depth = 1;
                     return;
                 }
@@ -566,6 +567,15 @@ namespace FCM {
         std::mutex m_publishQueueMutex;
         std::deque<std::packaged_task<void()>> m_publishQueue;
 
+        // Graphic playback getters select between authored and clone DOM state from the calling
+        // thread. Worker threads can observe a stale clone snapshot, so those few calls run on the
+        // thread Animate used to enter IPublisher::Publish. The caller drains this queue while it
+        // waits for the publish worker; everything else stays parallel.
+        std::thread::id m_hostThread;
+        std::mutex m_hostQueueMutex;
+        std::condition_variable m_hostQueueCv;
+        std::deque<std::packaged_task<void()>> m_hostQueue;
+
         PluginModule(PIFCMCallback pCallback, const Animate::ModuleInfo& module);
 
         ~PluginModule() = default;
@@ -630,14 +640,15 @@ namespace FCM {
         };
 
         /// @brief Marks the calling thread as the one hosting the current publish operation.
-        void SetPublishThread() {
-            m_publishThread = std::this_thread::get_id();
-        }
+        void SetPublishThread() { m_publishThread = std::this_thread::get_id(); }
 
         /// @brief True when called on the thread that entered the current publish operation.
         bool IsPublishThread() const {
             return m_publishThread != std::thread::id() && m_publishThread == std::this_thread::get_id();
         }
+
+        /// @brief Stable hash of the publish thread for host-call diagnostics.
+        std::size_t PublishThreadHash() const { return std::hash<std::thread::id>{}(m_publishThread); }
 
         /// @brief Runs a host call on the publishing thread, even when called from a worker.
         ///
@@ -671,6 +682,49 @@ namespace FCM {
                     m_publishQueue.pop_front();
                 }
                 task();
+            }
+        }
+
+        /// @brief Marks the thread Animate used to call IPublisher::Publish.
+        void SetHostThread() { m_hostThread = std::this_thread::get_id(); }
+        void ClearHostThread() { m_hostThread = std::thread::id(); }
+
+        bool IsHostThread() const {
+            return m_hostThread != std::thread::id() && m_hostThread == std::this_thread::get_id();
+        }
+
+        /// @brief Runs a DOM read that must see authored (not clone) state on the host thread.
+        template <typename Fn>
+        void RunOnHostThread(Fn&& fn) {
+            if (m_hostThread == std::thread::id() || IsHostThread()) {
+                std::forward<Fn>(fn)();
+                return;
+            }
+
+            std::packaged_task<void()> task(std::forward<Fn>(fn));
+            std::future<void> result = task.get_future();
+            {
+                std::lock_guard<std::mutex> lock(m_hostQueueMutex);
+                m_hostQueue.emplace_back(std::move(task));
+            }
+            m_hostQueueCv.notify_one();
+            result.get();
+        }
+
+        /// @brief Drains host-thread DOM reads until @p timeout elapses with an empty queue.
+        void PumpHostThreadTasks(std::chrono::milliseconds timeout) {
+            std::unique_lock<std::mutex> lock(m_hostQueueMutex);
+            if (m_hostQueue.empty() && !m_hostQueueCv.wait_for(lock, timeout, [this] { return !m_hostQueue.empty(); }))
+                return;
+
+            for (;;) {
+                if (m_hostQueue.empty())
+                    return;
+                std::packaged_task<void()> task = std::move(m_hostQueue.front());
+                m_hostQueue.pop_front();
+                lock.unlock();
+                task();
+                lock.lock();
             }
         }
 
@@ -1033,9 +1087,7 @@ namespace FCM {
      *          FCM framework will call <tt>Release</tt> on ppvObj to release the
      *          class factory object.
      */
-    typedef Result (*PluginGetClassObjectProc)(PIFCMUnknown pUnkOuter,
-                                               ConstRefFCMCLSID clsid,
-                                               ConstRefFCMIID iid,
+    typedef Result (*PluginGetClassObjectProc)(PIFCMUnknown pUnkOuter, ConstRefFCMCLSID clsid, ConstRefFCMIID iid,
                                                PPVoid pAny);
 
     /**

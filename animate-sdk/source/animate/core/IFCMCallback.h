@@ -30,7 +30,6 @@
 #pragma once
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 /* -------------------------------------------------- Macros / Constants */
@@ -76,7 +75,8 @@ namespace FCM {
          *
          * @return FCM_SUCCESS is returned for success, else an error code is returned.
          */
-        virtual FCM::Result _FCMCALL CreateInstance(IFCMUnknown* pUnkOuter, ConstRefFCMCLSID classID, ConstRefFCMIID interfaceID, PPVoid ppvObj) = 0;
+        virtual FCM::Result _FCMCALL CreateInstance(IFCMUnknown* pUnkOuter, ConstRefFCMCLSID classID,
+                                                    ConstRefFCMIID interfaceID, PPVoid ppvObj) = 0;
 
         /**
          * @brief  Gets the object implementing a service with its serviceId.

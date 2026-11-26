@@ -27,7 +27,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -49,7 +48,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {404D03B5-B3A8-4AA6-B496-4669384F3691}
          */
-        FCM::ConstFCMIID IID_ILAYER_FOLDER = {0x404d03b5, 0xb3a8, 0x4aa6, {0xb4, 0x96, 0x46, 0x69, 0x38, 0x4f, 0x36, 0x91}};
+        FCM::ConstFCMIID IID_ILAYER_FOLDER = {0x404d03b5,
+                                              0xb3a8,
+                                              0x4aa6,
+                                              {0xb4, 0x96, 0x46, 0x69, 0x38, 0x4f, 0x36, 0x91}};
     }
 
     namespace DOM::Layer {
@@ -59,7 +61,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {4254C006-B3A8-4AA6-B496-4669384F3691}
          */
-        FCM::ConstFCMIID IID_ILAYER_NORMAL = {0x4254c006, 0x17ce, 0x497c, {0xa6, 0x2c, 0x4, 0xf5, 0xd6, 0x9c, 0x87, 0x5}};
+        FCM::ConstFCMIID IID_ILAYER_NORMAL = {0x4254c006,
+                                              0x17ce,
+                                              0x497c,
+                                              {0xa6, 0x2c, 0x4, 0xf5, 0xd6, 0x9c, 0x87, 0x5}};
     }
 
     namespace DOM::Layer {
@@ -69,7 +74,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {55886E53-CBA5-4708-AFA7-60C1398F8E2}
          */
-        FCM::ConstFCMIID IID_ILAYER_MASK = {0x55886e53, 0xcba5, 0x4708, {0xaf, 0xa7, 0x60, 0xc1, 0x39, 0x8, 0xf8, 0xe2}};
+        FCM::ConstFCMIID IID_ILAYER_MASK = {0x55886e53,
+                                            0xcba5,
+                                            0x4708,
+                                            {0xaf, 0xa7, 0x60, 0xc1, 0x39, 0x8, 0xf8, 0xe2}};
     }
 
     namespace DOM::Layer {
@@ -79,7 +87,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {D34CE64-23A2-4FF0-BFCA-368EDE7D414C}
          */
-        FCM::ConstFCMIID IID_ILAYER_GUIDE = {0xd34ce64, 0x23a2, 0x4ff0, {0xbf, 0xca, 0x36, 0x8e, 0xde, 0x7d, 0x41, 0x4c}};
+        FCM::ConstFCMIID IID_ILAYER_GUIDE = {0xd34ce64,
+                                             0x23a2,
+                                             0x4ff0,
+                                             {0xbf, 0xca, 0x36, 0x8e, 0xde, 0x7d, 0x41, 0x4c}};
     }
 
     /* -------------------------------------------------- Class Declaration */

@@ -24,7 +24,6 @@
 
 #pragma once
 #include "FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 /* -------------------------------------------------- Forward Decl */
@@ -67,7 +66,8 @@ namespace FCM {
      *
      * @brief Complete version of the framework.
      */
-#define FCM_VERSION ((FCM_VERSION_MAJOR << 24) | (FCM_VERSION_MINOR << 16) | (FCM_VERSION_MAINTENANCE << 8) | (FCM_VERSION_BUILD))
+#define FCM_VERSION                                                                                                    \
+    ((FCM_VERSION_MAJOR << 24) | (FCM_VERSION_MINOR << 16) | (FCM_VERSION_MAINTENANCE << 8) | (FCM_VERSION_BUILD))
 
     /*
      * @def   DEFINE_FCMIID
@@ -75,7 +75,8 @@ namespace FCM {
      * @brief Defines interface with name @a name and ID whose textual representation is
      *        @a l - @a w1 - @a w2 - @a b1 @a b2 - @a b3 @a b4 @a b5 @a b6 @a b7 @a b8.
      */
-#define DEFINE_FCMIID (name, l, w1, w2, b1, b2, b3, b4, b5, b6, b7, b8) const FCMID name = {l, w1, w2, {b1, b2, b3, b4, b5, b6, b7, b8}}
+#define DEFINE_FCMIID                                                                                                  \
+    (name, l, w1, w2, b1, b2, b3, b4, b5, b6, b7, b8) const FCMID name = {l, w1, w2, {b1, b2, b3, b4, b5, b6, b7, b8}}
 
     /*
      * @def   IID
@@ -96,8 +97,8 @@ namespace FCM {
      *
      * @brief Used to forward declare an interface @a ifx.
      */
-#define FORWARD_DECLARE_INTERFACE(ifx)                                                                                                                         \
-    class ifx;                                                                                                                                                 \
+#define FORWARD_DECLARE_INTERFACE(ifx)                                                                                 \
+    class ifx;                                                                                                         \
     typedef ifx* P##ifx
 
     /**
@@ -105,8 +106,8 @@ namespace FCM {
      *
      * @brief Used to begin any interface @a ifx with ID @a iid.
      */
-#define BEGIN_DECLARE_INTERFACE_COMMON(ifx, iid)                                                                                                               \
-    FORWARD_DECLARE_INTERFACE(ifx)                                                                                                                             \
+#define BEGIN_DECLARE_INTERFACE_COMMON(ifx, iid)                                                                       \
+    FORWARD_DECLARE_INTERFACE(ifx)                                                                                     \
     const FCM::FCMIID IID_##ifx = (iid);
 
     /**
@@ -114,13 +115,11 @@ namespace FCM {
      *
      * @brief Used to begin the interface @a ifx with ID @a iid , which inherits from @a baseifx.
      */
-#define BEGIN_DECLARE_INTERFACE_INHERIT(ifx, iid, baseifx)                                                                                                     \
-    BEGIN_DECLARE_INTERFACE_COMMON(ifx, iid)                                                                                                                   \
-    class ifx : public baseifx {                                                                                                                               \
-    public:                                                                                                                                                    \
-        inline static FCM::FCMIID GetIID() {                                                                                                                   \
-            return IID(ifx);                                                                                                                                   \
-        }
+#define BEGIN_DECLARE_INTERFACE_INHERIT(ifx, iid, baseifx)                                                             \
+    BEGIN_DECLARE_INTERFACE_COMMON(ifx, iid)                                                                           \
+    class ifx : public baseifx {                                                                                       \
+    public:                                                                                                            \
+        inline static FCM::FCMIID GetIID() { return IID(ifx); }
 
     /**
      * @def   BEGIN_DECLARE_INTERFACE
@@ -134,21 +133,19 @@ namespace FCM {
      *
      * @brief Used to begin the interface @a ifx with ID @a iid,  which inherits from IFCMUnknown.
      */
-#define BEGIN_DECLARE_BASE_INTERFACE(ifx, iid)                                                                                                                 \
-    BEGIN_DECLARE_INTERFACE_COMMON(ifx, iid)                                                                                                                   \
-    class ifx {                                                                                                                                                \
-    public:                                                                                                                                                    \
-        inline static FCM::FCMIID GetIID() {                                                                                                                   \
-            return IID(ifx);                                                                                                                                   \
-        }
+#define BEGIN_DECLARE_BASE_INTERFACE(ifx, iid)                                                                         \
+    BEGIN_DECLARE_INTERFACE_COMMON(ifx, iid)                                                                           \
+    class ifx {                                                                                                        \
+    public:                                                                                                            \
+        inline static FCM::FCMIID GetIID() { return IID(ifx); }
 
     /**
      * @def   END_DECLARE_INTERFACE
      *
      * @brief Ends an interface.
      */
-#define END_DECLARE_INTERFACE                                                                                                                                  \
-    }                                                                                                                                                          \
+#define END_DECLARE_INTERFACE                                                                                          \
+    }                                                                                                                  \
     ;
 
     /**
@@ -157,9 +154,9 @@ namespace FCM {
      * @brief Defines calling convention for interface methods.
      */
 #if defined(__GNUC__)
-    #define _FCMCALL
+#define _FCMCALL
 #else
-    #define _FCMCALL __stdcall
+#define _FCMCALL __stdcall
 #endif
 
     /**
@@ -167,9 +164,9 @@ namespace FCM {
      *
      * @brief If @a intPtr exists, increment its reference count.
      */
-#define FCM_ADDREF(intPtr)                                                                                                                                     \
-    if (intPtr) {                                                                                                                                              \
-        (intPtr)->AddRef();                                                                                                                                    \
+#define FCM_ADDREF(intPtr)                                                                                             \
+    if (intPtr) {                                                                                                      \
+        (intPtr)->AddRef();                                                                                            \
     }
 
     /**
@@ -177,10 +174,10 @@ namespace FCM {
      *
      * @brief If @a intPtr exists, decrement its reference count.
      */
-#define FCM_RELEASE(intPtr)                                                                                                                                    \
-    if (intPtr) {                                                                                                                                              \
-        (intPtr)->Release();                                                                                                                                   \
-        (intPtr) = 0;                                                                                                                                          \
+#define FCM_RELEASE(intPtr)                                                                                            \
+    if (intPtr) {                                                                                                      \
+        (intPtr)->Release();                                                                                           \
+        (intPtr) = 0;                                                                                                  \
     }
 
     /**
@@ -195,14 +192,16 @@ namespace FCM {
      *
      * @brief Utility macro to get offset of a derived class. Used for internal purposes.
      */
-#define offsetofclass(base, derived) ((FCM::S_Int64)(static_cast<base*>((derived*) FCM::_FCM_PACKING)) - FCM::_FCM_PACKING)
+#define offsetofclass(base, derived)                                                                                   \
+    ((FCM::S_Int64) (static_cast<base*>((derived*) FCM::_FCM_PACKING)) - FCM::_FCM_PACKING)
 
     /**
      * @def   offsetofclasscustom
      *
      * @brief Custom Class offset. Used for internal purposes.
      */
-#define offsetofclasscustom(base, custom, derived) ((FCM::S_Int64)(static_cast<base*>((custom*) ((derived*) FCM::_FCM_PACKING))) - FCM::_FCM_PACKING)
+#define offsetofclasscustom(base, custom, derived)                                                                     \
+    ((FCM::S_Int64) (static_cast<base*>((custom*) ((derived*) FCM::_FCM_PACKING))) - FCM::_FCM_PACKING)
 
     /**
      * @def   offsetofmem
@@ -216,11 +215,11 @@ namespace FCM {
  *
  * @brief Format to begin Interface map.
  */
-#define BEGIN_INTERFACE_MAP(impl)                                                                                                                              \
-public:                                                                                                                                                        \
-    virtual FCM::PIFCMCallback GetCallback() = 0;                                                                                                              \
-    typedef impl _ClassImpl;                                                                                                                                   \
-    static FCM::FCMInterfaceMap* GetInterfaceMap() {                                                                                                           \
+#define BEGIN_INTERFACE_MAP(impl)                                                                                      \
+public:                                                                                                                \
+    virtual FCM::PIFCMCallback GetCallback() = 0;                                                                      \
+    typedef impl _ClassImpl;                                                                                           \
+    static FCM::FCMInterfaceMap* GetInterfaceMap() {                                                                   \
         static FCM::FCMInterfaceMap _pInterfaceMap[] = { INTERFACE_ENTRY(IFCMUnknown)
 
 /**
@@ -229,11 +228,11 @@ public:                                                                         
  * @brief Format to Begin multi-interface map. This should be used if a implementation
  *        class is inheriting from multiple interfaces.
  */
-#define BEGIN_MULTI_INTERFACE_MAP(impl)                                                                                                                        \
-public:                                                                                                                                                        \
-    virtual FCM::PIFCMCallback GetCallback() = 0;                                                                                                              \
-    typedef impl _ClassImpl;                                                                                                                                   \
-    static FCM::FCMInterfaceMap* GetInterfaceMap() {                                                                                                           \
+#define BEGIN_MULTI_INTERFACE_MAP(impl)                                                                                \
+public:                                                                                                                \
+    virtual FCM::PIFCMCallback GetCallback() = 0;                                                                      \
+    typedef impl _ClassImpl;                                                                                           \
+    static FCM::FCMInterfaceMap* GetInterfaceMap() {                                                                   \
         static FCM::FCMInterfaceMap _pInterfaceMap[] = {
 /**
  * @def   INTERFACE_ENTRY
@@ -248,7 +247,8 @@ public:                                                                         
  * @brief Add custom interface. Used to avoid the "diamond problem" of
  *        multiple inheritance.
  */
-#define INTERFACE_ENTRY_CUSTOM(ifx, custom) {IID(ifx), offsetofclasscustom(ifx, custom, _ClassImpl), _FCM_SIMPLEMAPENTRY},
+#define INTERFACE_ENTRY_CUSTOM(ifx, custom)                                                                            \
+    {IID(ifx), offsetofclasscustom(ifx, custom, _ClassImpl), _FCM_SIMPLEMAPENTRY},
 
 /**
  * @def   INTERFACE_ENTRY_AGGREGATE
@@ -262,13 +262,13 @@ public:                                                                         
  *
  * @brief Format to end the interface map.
  */
-#define END_INTERFACE_MAP                                                                                                                                      \
-    {                                                                                                                                                          \
-        FCM::FCMIID_NULL, 0, _FCM_SIMPLEMAPENTRY                                                                                                               \
-    }                                                                                                                                                          \
-    }                                                                                                                                                          \
-    ;                                                                                                                                                          \
-    return _pInterfaceMap;                                                                                                                                     \
+#define END_INTERFACE_MAP                                                                                              \
+    {                                                                                                                  \
+        FCM::FCMIID_NULL, 0, _FCM_SIMPLEMAPENTRY                                                                       \
+    }                                                                                                                  \
+    }                                                                                                                  \
+    ;                                                                                                                  \
+    return _pInterfaceMap;                                                                                             \
     }
 
 /**
@@ -282,9 +282,9 @@ public:                                                                         
  *
  * @brief Format to mark the beginning of class map.
  */
-#define BEGIN_CLASS_ENTRY                                                                                                                                      \
-public:                                                                                                                                                        \
-    Result Init(FCM::PIFCMCallback pCallback) {                                                                                                                \
+#define BEGIN_CLASS_ENTRY                                                                                              \
+public:                                                                                                                \
+    Result Init(FCM::PIFCMCallback pCallback) {                                                                        \
         Result res = PluginModule::Init(pCallback);
 
 /**
@@ -292,15 +292,19 @@ public:                                                                         
  *
  * @brief Add class entry with class id @a clsid and classobject @a ursClass to classFactory.
  */
-#define CLASS_ENTRY(clsid, ursClass) AddClassEntry(clsid, &FCM::FCMClassFactory<ursClass>::GetFactory, &ursClass::GetInterfaceMap, ursClass::GetVersion());
+#define CLASS_ENTRY(clsid, ursClass)                                                                                   \
+    AddClassEntry(clsid,                                                                                               \
+                  &FCM::FCMClassFactory<ursClass>::GetFactory,                                                         \
+                  &ursClass::GetInterfaceMap,                                                                          \
+                  ursClass::GetVersion());
 
 /**
  * @def   END_CLASS_ENTRY
  *
  * @brief Format to mark the end of a class map.
  */
-#define END_CLASS_ENTRY                                                                                                                                        \
-    return res;                                                                                                                                                \
+#define END_CLASS_ENTRY                                                                                                \
+    return res;                                                                                                        \
     }
 
 /**
@@ -308,8 +312,8 @@ public:                                                                         
  *
  * @brief Format to end the module.
  */
-#define END_MODULE                                                                                                                                             \
-    }                                                                                                                                                          \
+#define END_MODULE                                                                                                     \
+    }                                                                                                                  \
     ;
 
 /**
@@ -318,13 +322,13 @@ public:                                                                         
  * @brief Used to export a function from a plug-in
  */
 #if defined(__GNUC__)
-    #ifndef DllExport
-        #define DllExport __attribute__((visibility("default")))
-    #endif
+#ifndef DllExport
+#define DllExport __attribute__((visibility("default")))
+#endif
 #else
-    #ifndef DllExport
-        #define DllExport __declspec(dllexport)
-    #endif
+#ifndef DllExport
+#define DllExport __declspec(dllexport)
+#endif
 #endif
 
 /**
@@ -333,9 +337,9 @@ public:                                                                         
  * @brief Used to export a function from the plug-in.
  */
 #if defined(__FCM_INTERNAL_PLUGIN__)
-    #define FCMPLUGIN_IMP_EXP
+#define FCMPLUGIN_IMP_EXP
 #else
-    #define FCMPLUGIN_IMP_EXP DllExport
+#define FCMPLUGIN_IMP_EXP DllExport
 #endif //__FCM_INTERNAL_PLUGIN__
 };
 

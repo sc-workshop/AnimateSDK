@@ -28,7 +28,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -40,7 +39,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {731BCB32-50DB-4A6C-9750-9E6CEF8DF1AF}
          */
-        FCM::ConstFCMIID IID_IFONT_ITEM = {0x731bcb32, 0x50db, 0x4a6c, {0x97, 0x50, 0x9e, 0x6c, 0xef, 0x8d, 0xf1, 0xaf}};
+        FCM::ConstFCMIID IID_IFONT_ITEM = {0x731bcb32,
+                                           0x50db,
+                                           0x4a6c,
+                                           {0x97, 0x50, 0x9e, 0x6c, 0xef, 0x8d, 0xf1, 0xaf}};
     }
 
     /* -------------------------------------------------- Class Declaration */

@@ -24,7 +24,6 @@
  */
 #pragma once
 #include "ITimelineBuilder.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 /* -------------------------------------------------- Macros / Constants */
@@ -36,7 +35,10 @@ namespace Animate::Exporter::Service {
      *
      * @note  Textual Representation:  {5C126281-A7C3-4515-AD55-068D5B7A5F56}
      */
-    FCM::ConstFCMIID IID_ITIMELINE_BUILDER_2 = {0x5c126281, 0xa7c3, 0x4515, {0xad, 0x55, 0x6, 0x8d, 0x5b, 0x7a, 0x5f, 0x56}};
+    FCM::ConstFCMIID IID_ITIMELINE_BUILDER_2 = {0x5c126281,
+                                                0xa7c3,
+                                                0x4515,
+                                                {0xad, 0x55, 0x6, 0x8d, 0x5b, 0x7a, 0x5f, 0x56}};
 }
 
 /* -------------------------------------------------- Class Declaration */

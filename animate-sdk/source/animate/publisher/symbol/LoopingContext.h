@@ -10,9 +10,7 @@ namespace Animate::Publisher {
         static constexpr uint32_t kUnspecifiedFrame = 0xFFFFFFFF;
 
     public:
-        LoopingContext(LoopMode mode = LoopMode::ANIMATION_LOOP,
-                       uint32_t start = 0,
-                       uint32_t end = kUnspecifiedFrame,
+        LoopingContext(LoopMode mode = LoopMode::ANIMATION_LOOP, uint32_t start = 0, uint32_t end = kUnspecifiedFrame,
                        uint32_t frameCount = kUnspecifiedFrame);
         LoopingContext(DOM::FrameElement::IGraphic* graphic);
 

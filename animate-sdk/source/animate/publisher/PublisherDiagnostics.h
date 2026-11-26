@@ -53,17 +53,17 @@ namespace Animate::Publisher {
         public:
             void fetch_add(Duration value) { m_value.fetch_add(value.count(), std::memory_order_relaxed); }
 
-            Duration load() const { return Duration {m_value.load(std::memory_order_relaxed)}; }
+            Duration load() const { return Duration{m_value.load(std::memory_order_relaxed)}; }
 
             void store(Duration value) { m_value.store(value.count(), std::memory_order_relaxed); }
 
         private:
-            std::atomic<Duration::rep> m_value {0};
+            std::atomic<Duration::rep> m_value{0};
         };
 
         struct Timing {
             AtomicDuration duration;
-            std::atomic<uint64_t> count {0};
+            std::atomic<uint64_t> count{0};
         };
 
         Timing m_timings[static_cast<std::size_t>(Stage::Count)];

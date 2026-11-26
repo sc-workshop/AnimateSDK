@@ -24,7 +24,8 @@ namespace Animate::DocType {
         return FCM_SUCCESS;
     };
 
-    FCM::Result _FCMCALL GenericFeatureMatrix::IsSupported(FCM::CStringRep16 featureName, FCM::CStringRep16 propertyName, FCM::Boolean& isSupported) {
+    FCM::Result _FCMCALL GenericFeatureMatrix::IsSupported(FCM::CStringRep16 featureName,
+                                                           FCM::CStringRep16 propertyName, FCM::Boolean& isSupported) {
         if (!ANIMATE_SDK_USE_FEATURE_MATRIX) {
             isSupported = true;
             return FCM_SUCCESS;
@@ -62,8 +63,7 @@ namespace Animate::DocType {
     }
 
     FCM::Result _FCMCALL GenericFeatureMatrix::IsSupported(FCM::CStringRep16 featureName,
-                                                           FCM::CStringRep16 propertyName,
-                                                           FCM::CStringRep16 valueName,
+                                                           FCM::CStringRep16 propertyName, FCM::CStringRep16 valueName,
                                                            FCM::Boolean& isSupported) {
         if (!ANIMATE_SDK_USE_FEATURE_MATRIX) {
             isSupported = true;
@@ -114,7 +114,8 @@ namespace Animate::DocType {
         return FCM_SUCCESS;
     }
 
-    FCM::Result _FCMCALL GenericFeatureMatrix::GetDefaultValue(FCM::CStringRep16 featureName, FCM::CStringRep16 propertyName, FCM::VARIANT& output) {
+    FCM::Result _FCMCALL GenericFeatureMatrix::GetDefaultValue(FCM::CStringRep16 featureName,
+                                                               FCM::CStringRep16 propertyName, FCM::VARIANT& output) {
         FCM::Result res = FCM_INVALID_PARAM;
 
         if (!ANIMATE_SDK_USE_FEATURE_MATRIX) {
@@ -239,7 +240,8 @@ namespace Animate::DocType {
         property.AddValue(value_name, Value(value["supported"]));
     }
 
-    std::optional<std::reference_wrapper<const Feature>> GenericFeatureMatrix::FindFeature(const std::u16string& inFeatureName) const {
+    std::optional<std::reference_wrapper<const Feature>> GenericFeatureMatrix::FindFeature(
+        const std::u16string& inFeatureName) const {
         Feature::Map::const_iterator itr = m_features.find(inFeatureName);
         if (itr != m_features.end()) {
             return itr->second;

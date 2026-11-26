@@ -29,7 +29,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -41,7 +40,10 @@ namespace Animate {
          *
          * @note  Textual Representation:  {8365E61D-558D-4540-A7A4-F4F98E6AF09B}
          */
-        FCM::ConstFCMIID IID_ISHAPE_SERVICE = {0x8365e61d, 0x558d, 0x4540, {0xa7, 0xa4, 0xf4, 0xf9, 0x8e, 0x6a, 0xf0, 0x9b}};
+        FCM::ConstFCMIID IID_ISHAPE_SERVICE = {0x8365e61d,
+                                               0x558d,
+                                               0x4540,
+                                               {0xa7, 0xa4, 0xf4, 0xf9, 0x8e, 0x6a, 0xf0, 0x9b}};
     }
 
     /* -------------------------------------------------- Class Declaration */
@@ -70,7 +72,8 @@ namespace Animate {
              *
              * @return On success, FCM_SUCCESS is returned, else an error code is returned.
              */
-            virtual FCM::Result _FCMCALL ConvertStrokeToFill(DOM::FrameElement::PIShape pSrcShape, DOM::FrameElement::PIShape& pDstShape) = 0;
+            virtual FCM::Result _FCMCALL ConvertStrokeToFill(DOM::FrameElement::PIShape pSrcShape,
+                                                             DOM::FrameElement::PIShape& pDstShape) = 0;
 
             /**
              * @brief  This function takes two shapes as input and compares different parameter
@@ -94,8 +97,7 @@ namespace Animate {
              * @return On success, FCM_SUCCESS is returned, otherwise an error code is returned.
              */
             virtual FCM::Result _FCMCALL TestShapeSimilarity(DOM::FrameElement::PIShape pShapeA,
-                                                             DOM::FrameElement::PIShape pShapeB,
-                                                             FCM::Boolean& similar,
+                                                             DOM::FrameElement::PIShape pShapeB, FCM::Boolean& similar,
                                                              DOM::Utils::MATRIX2D& mapAtoB) = 0;
         };
     }

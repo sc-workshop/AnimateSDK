@@ -28,7 +28,7 @@ namespace Animate::DocType {
                                                     ID_IFeatureMatrix,
                                                     (FCM::PPVoid) &m_features.m_Ptr);
 
-                MatrixLoaderT loader {};
+                MatrixLoaderT loader{};
                 loader.LoadMatrix((MatrixT*) m_features.m_Ptr);
             }
 
@@ -40,7 +40,8 @@ namespace Animate::DocType {
         FCM::AutoPtr<DocType::IFeatureMatrix> m_features;
     };
 
-    inline FCM::Result RegisterDocument(FCM::PIFCMDictionary plugins, FCM::ConstFCMCLSID docTypeID, const ModuleInfo& module_info) {
+    inline FCM::Result RegisterDocument(FCM::PIFCMDictionary plugins, FCM::ConstFCMCLSID docTypeID,
+                                        const ModuleInfo& module_info) {
         FCM::Result res = FCM_SUCCESS;
 
         /*
@@ -82,7 +83,8 @@ namespace Animate::DocType {
             {
                 // Level 2 Dictionary
                 FCM::AutoPtr<FCM::IFCMDictionary> category;
-                res = plugin->AddLevel((const FCM::StringRep8) Application::kApplicationCategoryKey_DocType, category.m_Ptr);
+                res = plugin->AddLevel((const FCM::StringRep8) Application::kApplicationCategoryKey_DocType,
+                                       category.m_Ptr);
 
                 {
                     // Level 3 Dictionary

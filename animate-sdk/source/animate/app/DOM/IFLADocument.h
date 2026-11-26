@@ -27,7 +27,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -39,7 +38,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {9F54B497-9471-4C13-985B-7CB1D4576030}
          */
-        FCM::ConstFCMIID IID_IFLA_DOCUMENT = {0x9f54b497, 0x9471, 0x4c13, {0x98, 0x5b, 0x7c, 0xb1, 0xd4, 0x57, 0x60, 0x30}};
+        FCM::ConstFCMIID IID_IFLA_DOCUMENT = {0x9f54b497,
+                                              0x9471,
+                                              0x4c13,
+                                              {0x98, 0x5b, 0x7c, 0xb1, 0xd4, 0x57, 0x60, 0x30}};
     }
 
     /* -------------------------------------------------- Class Declaration */
@@ -134,7 +136,8 @@ namespace Animate {
              *
              * @return On success, FCM_SUCCESS is returned, else an error code is returned.
              */
-            virtual FCM::Result _FCMCALL GetLibraryItemByPath(FCM::CStringRep16 pPath, PILibraryItem& pLibItem) const = 0;
+            virtual FCM::Result _FCMCALL GetLibraryItemByPath(FCM::CStringRep16 pPath,
+                                                              PILibraryItem& pLibItem) const = 0;
 
             /**
              * @brief  This function returns the list of timelines (scenes).

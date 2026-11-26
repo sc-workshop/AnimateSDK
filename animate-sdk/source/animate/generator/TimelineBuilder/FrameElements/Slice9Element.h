@@ -9,7 +9,8 @@ namespace Animate::Publisher {
 
     class Slice9Element : public StaticElement {
     public:
-        Slice9Element(SymbolContext& symbol, const StaticElementsGroup& group, DOM::Utils::MATRIX2D& matrix, const Animate::DOM::Utils::RECT guides);
+        Slice9Element(SymbolContext& symbol, const StaticElementsGroup& group, DOM::Utils::MATRIX2D& matrix,
+                      const Animate::DOM::Utils::RECT guides);
 
         virtual bool Is9Sliced() const { return true; }
 

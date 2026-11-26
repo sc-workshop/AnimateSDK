@@ -26,7 +26,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -388,7 +387,7 @@ namespace Animate {
             POINT2D bottomRight = {std::numeric_limits<float>::max(), std::numeric_limits<float>::max()};
 
             RECT operator+(const RECT& other) const {
-                RECT result {};
+                RECT result{};
 
                 result.bottomRight.x = std::min(bottomRight.x, other.bottomRight.x);
                 result.bottomRight.y = std::min(bottomRight.y, other.bottomRight.y);

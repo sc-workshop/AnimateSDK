@@ -31,7 +31,6 @@
 #include "animate/app/Exporter/Service/IFrameCommandGenerator.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 /* -------------------------------------------------- Macros / Constants */
@@ -101,8 +100,7 @@ namespace Animate::Publisher {
          *
          * @return On success, FCM_SUCCESS is returned, else an error code is returned.
          */
-        virtual FCM::Result _FCMCALL Publish(DOM::PIFLADocument pFlaDocument,
-                                             DOM::PITimeline pTimeline,
+        virtual FCM::Result _FCMCALL Publish(DOM::PIFLADocument pFlaDocument, DOM::PITimeline pTimeline,
                                              const Exporter::Service::RANGE& frameRange,
                                              const FCM::PIFCMDictionary pDictPublishSettings,
                                              const FCM::PIFCMDictionary pDictConfig) = 0;

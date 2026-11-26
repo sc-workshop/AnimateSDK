@@ -31,7 +31,6 @@
 #pragma once
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 /* -------------------------------------------------- Forward Decl */
@@ -44,7 +43,10 @@ namespace FCM {
      *
      * @note  Textual Representation:  {44BA2FFC-2057-4C95-AA38-80D6EA007336}
      */
-    ConstFCMIID FCMIID_IFCMNotificationClient = {0x44ba2ffc, 0x2057, 0x4c95, {0xaa, 0x38, 0x80, 0xd6, 0xea, 0x0, 0x73, 0x36}};
+    ConstFCMIID FCMIID_IFCMNotificationClient = {0x44ba2ffc,
+                                                 0x2057,
+                                                 0x4c95,
+                                                 {0xaa, 0x38, 0x80, 0xd6, 0xea, 0x0, 0x73, 0x36}};
 }
 
 /* -------------------------------------------------- Enums */
@@ -78,7 +80,8 @@ namespace FCM {
          *
          * @return Return FCM_SUCCESS on success, else an error code.
          */
-        virtual FCM::Result _FCMCALL Notify(ConstRefFCMNotifyID nid, FCM::PVoid pNotificationData, FCM::PVoid pRefCon) = 0;
+        virtual FCM::Result _FCMCALL Notify(ConstRefFCMNotifyID nid, FCM::PVoid pNotificationData,
+                                            FCM::PVoid pRefCon) = 0;
     };
 
 }; // namespace FCM

@@ -28,7 +28,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 /* -------------------------------------------------- Macros / Constants */
@@ -39,7 +38,10 @@ namespace Animate::Exporter::Service {
      *
      * @note  Textual Representation:  {E1FA4E28-3A46-4106-BCDB-0F465B1FD462}
      */
-    FCM::ConstFCMIID IID_ITIMELINE_BUILDER = {0xe1fa4e28, 0x3a46, 0x4106, {0xbc, 0xdb, 0xf, 0x46, 0x5b, 0x1f, 0xd4, 0x62}};
+    FCM::ConstFCMIID IID_ITIMELINE_BUILDER = {0xe1fa4e28,
+                                              0x3a46,
+                                              0x4106,
+                                              {0xbc, 0xdb, 0xf, 0x46, 0x5b, 0x1f, 0xd4, 0x62}};
 }
 
 /* -------------------------------------------------- Structs / Unions */
@@ -237,7 +239,8 @@ namespace Animate::Exporter::Service {
          *
          * @return On success, FCM_SUCCESS is returned, else an error code is returned.
          */
-        virtual FCM::Result _FCMCALL AddMovieClip(FCM::U_Int32 objectId, MOVIE_CLIP_INFO* pMovieClipInfo, DOM::FrameElement::PIMovieClip pMovieClip) = 0;
+        virtual FCM::Result _FCMCALL AddMovieClip(FCM::U_Int32 objectId, MOVIE_CLIP_INFO* pMovieClipInfo,
+                                                  DOM::FrameElement::PIMovieClip pMovieClip) = 0;
 
         /**
          * @brief  This function is invoked to add a graphic element to the timeline.
@@ -266,7 +269,8 @@ namespace Animate::Exporter::Service {
          *
          * @return On success, FCM_SUCCESS is returned, else an error code is returned.
          */
-        virtual FCM::Result _FCMCALL AddSound(FCM::U_Int32 objectId, SOUND_INFO* pSoundInfo, DOM::FrameElement::PISound pSound) = 0;
+        virtual FCM::Result _FCMCALL AddSound(FCM::U_Int32 objectId, SOUND_INFO* pSoundInfo,
+                                              DOM::FrameElement::PISound pSound) = 0;
 
         /**
          * @brief  This function is invoked when depth of object changes in any frame
@@ -346,7 +350,8 @@ namespace Animate::Exporter::Service {
          *
          * @return On success, FCM_SUCCESS is returned, else an error code is returned.
          */
-        virtual FCM::Result _FCMCALL UpdateDisplayTransform(FCM::U_Int32 objectId, const DOM::Utils::MATRIX2D& matrix) = 0;
+        virtual FCM::Result _FCMCALL UpdateDisplayTransform(FCM::U_Int32 objectId,
+                                                            const DOM::Utils::MATRIX2D& matrix) = 0;
 
         /**
          * @brief This function is invoked when color transform matrix of the object
@@ -360,7 +365,8 @@ namespace Animate::Exporter::Service {
          *
          * @return On success, FCM_SUCCESS is returned, else an error code is returned.
          */
-        virtual FCM::Result _FCMCALL UpdateColorTransform(FCM::U_Int32 objectId, const DOM::Utils::COLOR_MATRIX& colorMatrix) = 0;
+        virtual FCM::Result _FCMCALL UpdateColorTransform(FCM::U_Int32 objectId,
+                                                          const DOM::Utils::COLOR_MATRIX& colorMatrix) = 0;
 
         /**
          * @brief This function is invoked for every frame when all the associated

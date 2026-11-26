@@ -28,7 +28,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -40,7 +39,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {2B1CB09E-F507-4BD2-A1EF-1A61E583608F}
          */
-        FCM::ConstFCMIID IID_IFILTER_TWEENER = {0x2b1cb09e, 0xf507, 0x4bd2, {0xa1, 0xef, 0x1a, 0x61, 0xe5, 0x83, 0x60, 0x8f}};
+        FCM::ConstFCMIID IID_IFILTER_TWEENER = {0x2b1cb09e,
+                                                0xf507,
+                                                0x4bd2,
+                                                {0xa1, 0xef, 0x1a, 0x61, 0xe5, 0x83, 0x60, 0x8f}};
     }
 
     /* -------------------------------------------------- Class Declaration */
@@ -72,7 +74,8 @@ namespace Animate {
              * @return On success, FCM_SUCCESS is returned, else an error code is
              *         returned.
              */
-            virtual FCM::Result _FCMCALL GetFilters(PITween pTween, FCM::U_Int32 offset, FCM::PIFCMList& pFilterList) = 0;
+            virtual FCM::Result _FCMCALL GetFilters(PITween pTween, FCM::U_Int32 offset,
+                                                    FCM::PIFCMList& pFilterList) = 0;
         };
     }
 }

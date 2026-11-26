@@ -29,7 +29,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -61,7 +60,8 @@ namespace Animate {
              * @brief  gets color transform at frame of layer.
              *
              */
-            virtual FCM::Result _FCMCALL GetColorTransformAtFrame(FCM::U_Int32 frameIndex, Utils::COLOR_MATRIX& colorMatrix) = 0;
+            virtual FCM::Result _FCMCALL GetColorTransformAtFrame(FCM::U_Int32 frameIndex,
+                                                                  Utils::COLOR_MATRIX& colorMatrix) = 0;
             /**
              * @brief  gets blend mode at frame of layer.
              *

@@ -26,7 +26,6 @@
 #pragma once
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 /* -------------------------------------------------- Forward Decl */
@@ -94,11 +93,13 @@ namespace FCM {
      */
     class IFCMPair : public FCM::VirtualClass<FCMIID_IFCMPair> {
     public:
-        virtual FCM::Result _FCMCALL SetValue(FCM::U_Int32 index, FCMPairTypeID type, FCM::PVoid value, FCM::U_Int32 valueLen) = 0;
+        virtual FCM::Result _FCMCALL SetValue(FCM::U_Int32 index, FCMPairTypeID type, FCM::PVoid value,
+                                              FCM::U_Int32 valueLen) = 0;
 
         virtual FCM::Result _FCMCALL GetInfo(FCM::U_Int32 index, FCMPairTypeID& type, FCM::U_Int32& valueLen) = 0;
 
-        virtual FCM::Result _FCMCALL GetValue(FCM::U_Int32 index, FCMPairTypeID type, FCM::PVoid value, FCM::U_Int32 valueLen) = 0;
+        virtual FCM::Result _FCMCALL GetValue(FCM::U_Int32 index, FCMPairTypeID type, FCM::PVoid value,
+                                              FCM::U_Int32 valueLen) = 0;
 
         virtual FCM::Result _FCMCALL Remove(FCM::U_Int32 index) = 0;
 

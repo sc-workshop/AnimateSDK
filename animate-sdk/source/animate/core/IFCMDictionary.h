@@ -26,10 +26,9 @@
 #pragma once
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
+#include "animate/core/common/FCMPreConfig.h"
 
 #include <string>
-
-#include "animate/core/common/FCMPreConfig.h"
 
 /* -------------------------------------------------- Forward Decl */
 
@@ -124,7 +123,8 @@ namespace FCM {
          *
          * @return FCM_SUCCESS is returned for success, else an error code is returned.
          */
-        virtual FCM::Result _FCMCALL Add(CStringRep8 pKey, FCMDictRecTypeID type, FCM::PVoid value, FCM::U_Int32 valueLen) = 0;
+        virtual FCM::Result _FCMCALL Add(CStringRep8 pKey, FCMDictRecTypeID type, FCM::PVoid value,
+                                         FCM::U_Int32 valueLen) = 0;
 
         /**
          * @brief  Create a dictionary and places it inside another under a given key.
@@ -176,7 +176,8 @@ namespace FCM {
          *
          * @return FCM_SUCCESS is returned for success, else an error code is returned.
          */
-        virtual FCM::Result _FCMCALL Get(CStringRep8 pKey, FCMDictRecTypeID type, FCM::PVoid pValue, FCM::U_Int32& valueLen) = 0;
+        virtual FCM::Result _FCMCALL Get(CStringRep8 pKey, FCMDictRecTypeID type, FCM::PVoid pValue,
+                                         FCM::U_Int32& valueLen) = 0;
 
         /**
          * @brief  Removes all the values in dictionary.
@@ -214,7 +215,8 @@ namespace FCM {
          *
          * @return FCM_SUCCESS is returned for success. Otherwise an error code is returned.
          */
-        virtual FCM::Result _FCMCALL GetNth(FCM::U_Int32 index, StringRep8& pKey, FCMDictRecTypeID& type, FCM::U_Int32& valueLen) = 0;
+        virtual FCM::Result _FCMCALL GetNth(FCM::U_Int32 index, StringRep8& pKey, FCMDictRecTypeID& type,
+                                            FCM::U_Int32& valueLen) = 0;
 
         /**
          * @brief  Returns info on the entry with the given key in a dictionary.

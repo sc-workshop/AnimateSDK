@@ -27,7 +27,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -158,7 +157,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {29964748-A64A-49F7-97DE-3FC19D054FDD}
          */
-        FCM::ConstFCMIID IID_IHATCHED_STROKE_STYLE = {0x29964748, 0xa64a, 0x49f7, {0x97, 0xde, 0x3f, 0xc1, 0x9d, 0x5, 0x4f, 0xdd}};
+        FCM::ConstFCMIID IID_IHATCHED_STROKE_STYLE = {0x29964748,
+                                                      0xa64a,
+                                                      0x49f7,
+                                                      {0x97, 0xde, 0x3f, 0xc1, 0x9d, 0x5, 0x4f, 0xdd}};
     }
 
     /* -------------------------------------------------- Class Declaration */

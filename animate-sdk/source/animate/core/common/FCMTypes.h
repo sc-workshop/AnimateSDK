@@ -24,15 +24,15 @@
 
 #pragma once
 #if defined(__GNUC__) && defined(__APPLE__)
-    #include <sys/types.h>
+#include <sys/types.h>
 #endif
+
+#include "FCMPreConfig.h"
 
 #include <algorithm>
 #include <iomanip>
 #include <sstream>
 #include <string>
-
-#include "FCMPreConfig.h"
 
 namespace FCM {
 #if defined(__GNUC__) && defined(__APPLE__)
@@ -240,7 +240,9 @@ namespace FCM {
 
             std::string guid_str = result.str();
 
-            std::transform(guid_str.begin(), guid_str.end(), guid_str.begin(), [](const char val) { return (char) std::toupper(val); });
+            std::transform(guid_str.begin(), guid_str.end(), guid_str.begin(), [](const char val) {
+                return (char) std::toupper(val);
+            });
 
             return guid_str;
         }
@@ -379,8 +381,9 @@ namespace FCM {
      * @return Returns true if GUIDs are same; else false is returned.
      */
     __inline bool operator==(const FCMGUID& guidOne, const FCMGUID& guidOther) {
-        return ((guidOne.Data1 == guidOther.Data1) && (guidOne.Data2 == guidOther.Data2) && (guidOne.Data3 == guidOther.Data3) &&
-                (*(U_Int32*) guidOne.Data4 == *(U_Int32*) guidOther.Data4) && (*(U_Int32*) (guidOne.Data4 + 4) == *((U_Int32*) (guidOther.Data4 + 4))));
+        return ((guidOne.Data1 == guidOther.Data1) && (guidOne.Data2 == guidOther.Data2) &&
+                (guidOne.Data3 == guidOther.Data3) && (*(U_Int32*) guidOne.Data4 == *(U_Int32*) guidOther.Data4) &&
+                (*(U_Int32*) (guidOne.Data4 + 4) == *((U_Int32*) (guidOther.Data4 + 4))));
     }
 
     /**

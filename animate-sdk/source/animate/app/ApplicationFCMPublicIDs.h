@@ -27,7 +27,6 @@
 
 #pragma once
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -42,7 +41,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {CA4712E0-ED45-47A1-A335-EC1AD803D66C}
          */
-        static const FCM::SRVCID FLA_DOC_SERVICE = {0xca4712e0, 0xed45, 0x47a1, {0xa3, 0x35, 0xec, 0x1a, 0xd8, 0x3, 0xd6, 0x6c}};
+        static const FCM::SRVCID FLA_DOC_SERVICE = {0xca4712e0,
+                                                    0xed45,
+                                                    0x47a1,
+                                                    {0xa3, 0x35, 0xec, 0x1a, 0xd8, 0x3, 0xd6, 0x6c}};
 
         /**
          * @brief Defines the universally-unique service ID for a bitmap service.
@@ -51,7 +53,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {C173F86A-B39C-4154-8B8B-208F3CDDD16B}
          */
-        static const FCM::SRVCID FLA_BITMAP_SERVICE = {0xc173f86a, 0xb39c, 0x4154, {0x8b, 0x8b, 0x20, 0x8f, 0x3c, 0xdd, 0xd1, 0x6b}};
+        static const FCM::SRVCID FLA_BITMAP_SERVICE = {0xc173f86a,
+                                                       0xb39c,
+                                                       0x4154,
+                                                       {0x8b, 0x8b, 0x20, 0x8f, 0x3c, 0xdd, 0xd1, 0x6b}};
 
         /**
          * @brief Defines the universally-unique service ID for a sound service.
@@ -60,7 +65,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {07331F3C-AA5F-49C7-80B9-28C0A2DF71FC}
          */
-        static const FCM::SRVCID FLA_SOUND_SERVICE = {0x7331f3c, 0xaa5f, 0x49c7, {0x80, 0xb9, 0x28, 0xc0, 0xa2, 0xdf, 0x71, 0xfc}};
+        static const FCM::SRVCID FLA_SOUND_SERVICE = {0x7331f3c,
+                                                      0xaa5f,
+                                                      0x49c7,
+                                                      {0x80, 0xb9, 0x28, 0xc0, 0xa2, 0xdf, 0x71, 0xfc}};
 
         /**
          * @brief Defines the universally-unique service ID for a shape region generator service.
@@ -69,7 +77,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {1664E1F9-AE6C-456F-9852-D83A10262776}
          */
-        static const FCM::SRVCID FLA_REGION_GENERATOR_SERVICE = {0x1664e1f9, 0xae6c, 0x456f, {0x98, 0x52, 0xd8, 0x3a, 0x10, 0x26, 0x27, 0x76}};
+        static const FCM::SRVCID FLA_REGION_GENERATOR_SERVICE = {0x1664e1f9,
+                                                                 0xae6c,
+                                                                 0x456f,
+                                                                 {0x98, 0x52, 0xd8, 0x3a, 0x10, 0x26, 0x27, 0x76}};
 
         /**
          * @brief Defines the universally-unique service ID for a shape service.
@@ -78,7 +89,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {A426F28E-D4AB-4B5D-B943-9C5AEA112B57}
          */
-        static const FCM::SRVCID FLA_SHAPE_SERVICE = {0xa426f28e, 0xd4ab, 0x4b5d, {0xb9, 0x43, 0x9c, 0x5a, 0xea, 0x11, 0x2b, 0x57}};
+        static const FCM::SRVCID FLA_SHAPE_SERVICE = {0xa426f28e,
+                                                      0xd4ab,
+                                                      0x4b5d,
+                                                      {0xb9, 0x43, 0x9c, 0x5a, 0xea, 0x11, 0x2b, 0x57}};
 
         /**
          * @brief Defines the universally-unique service ID for a line generator
@@ -87,7 +101,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {01EE81A5-B6A6-4923-AC12-2C2929613A1B}
          */
-        static const FCM::SRVCID FLA_LINE_GENERATOR_SERVICE = {0x1ee81a5, 0xb6a6, 0x4923, {0xac, 0x12, 0x2c, 0x29, 0x29, 0x61, 0x3a, 0x1b}};
+        static const FCM::SRVCID FLA_LINE_GENERATOR_SERVICE = {0x1ee81a5,
+                                                               0xb6a6,
+                                                               0x4923,
+                                                               {0xac, 0x12, 0x2c, 0x29, 0x29, 0x61, 0x3a, 0x1b}};
 
         /**
          * @brief Defines the universally-unique service ID for a font table generator service.
@@ -96,7 +113,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {8B2BE36C-31C7-4CAD-94DA-CB80B050C27E}
          */
-        static const FCM::SRVCID FLA_FONTTABLE_GENERATOR_SERVICE = {0x8b2be36c, 0x31c7, 0x4cad, {0x94, 0xda, 0xcb, 0x80, 0xb0, 0x50, 0xc2, 0x7e}};
+        static const FCM::SRVCID FLA_FONTTABLE_GENERATOR_SERVICE = {0x8b2be36c,
+                                                                    0x31c7,
+                                                                    0x4cad,
+                                                                    {0x94, 0xda, 0xcb, 0x80, 0xb0, 0x50, 0xc2, 0x7e}};
 
         namespace Utils {
             /**
@@ -105,7 +125,10 @@ namespace Animate {
              *
              * @note  Textual Representation: {A27A6B39-A541-4A89-B11E-5ECFEBF6D177}
              */
-            static const FCM::FCMCLSID CLSID_Matrix2D = {0xa27a6b39, 0xa541, 0x4a89, {0xb1, 0x1e, 0x5e, 0xcf, 0xeb, 0xf6, 0xd1, 0x77}};
+            static const FCM::FCMCLSID CLSID_Matrix2D = {0xa27a6b39,
+                                                         0xa541,
+                                                         0x4a89,
+                                                         {0xb1, 0x1e, 0x5e, 0xcf, 0xeb, 0xf6, 0xd1, 0x77}};
         };
         /**
          * @brief Defines the universally-unique service ID for a 3d media service.
@@ -114,7 +137,10 @@ namespace Animate {
          *
          * @note Textual Representation : {E4384380-EDF1-49FC-9F53-1C10CD7B85C1}
          */
-        static const FCM::SRVCID FLA_MEDIA3D_SERVICE = {0xe4384380, 0xedf1, 0x49fc, {0x9f, 0x53, 0x1c, 0x10, 0xcd, 0x7b, 0x85, 0xc1}};
+        static const FCM::SRVCID FLA_MEDIA3D_SERVICE = {0xe4384380,
+                                                        0xedf1,
+                                                        0x49fc,
+                                                        {0x9f, 0x53, 0x1c, 0x10, 0xcd, 0x7b, 0x85, 0xc1}};
     };
 
     namespace Application {
@@ -151,7 +177,8 @@ namespace Animate {
          *        have the universal name of the category of the component.
          *        A component may belong to many categories.
          */
-        constexpr FCM::DictionaryKey kApplicationCategoryKey_UniversalName = "Application.Component.Category.UniversalName";
+        constexpr FCM::DictionaryKey kApplicationCategoryKey_UniversalName =
+            "Application.Component.Category.UniversalName";
 
         /**
          * @def   kApplicationDocTypeKey_Desc
@@ -184,7 +211,10 @@ namespace Animate {
              *
              * @note  Textual Representation: {8505E7FC-0B70-40C8-B3B8-BEC2BDCC8098}
              */
-            static const FCM::SRVCID APP_SERVICE = {0x8505e7fc, 0xb70, 0x40c8, {0xb3, 0xb8, 0xbe, 0xc2, 0xbd, 0xcc, 0x80, 0x98}};
+            static const FCM::SRVCID APP_SERVICE = {0x8505e7fc,
+                                                    0xb70,
+                                                    0x40c8,
+                                                    {0xb3, 0xb8, 0xbe, 0xc2, 0xbd, 0xcc, 0x80, 0x98}};
 
             /**
              * @brief Defines the universally-unique service ID for a output console service.
@@ -193,7 +223,10 @@ namespace Animate {
              *
              * @note  Textual Representation: {FCA7CC58-26E5-4A9F-865D-27E2DA47B07A}
              */
-            static const FCM::SRVCID APP_OUTPUT_CONSOLE_SERVICE = {0xfca7cc58, 0x26e5, 0x4a9f, {0x86, 0x5d, 0x27, 0xe2, 0xda, 0x47, 0xb0, 0x7a}};
+            static const FCM::SRVCID APP_OUTPUT_CONSOLE_SERVICE = {0xfca7cc58,
+                                                                   0x26e5,
+                                                                   0x4a9f,
+                                                                   {0x86, 0x5d, 0x27, 0xe2, 0xda, 0x47, 0xb0, 0x7a}};
         }
     };
 
@@ -205,7 +238,8 @@ namespace Animate {
          *
          * @note  Textual Representation: {2D8D7048-9E3E-4E2E-BE43-3564C970FF51}
          */
-        static const FCM::SRVCID EXPORTER_FRAME_CMD_GENERATOR_SERVICE = {0x2d8d7048, 0x9e3e, 0x4e2e, {0xbe, 0x43, 0x35, 0x64, 0xc9, 0x70, 0xff, 0x51}};
+        static const FCM::SRVCID EXPORTER_FRAME_CMD_GENERATOR_SERVICE =
+            {0x2d8d7048, 0x9e3e, 0x4e2e, {0xbe, 0x43, 0x35, 0x64, 0xc9, 0x70, 0xff, 0x51}};
 
         /**
          * @brief Defines the universally-unique service ID for SWF export service.
@@ -214,7 +248,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {21EFDEE6-B062-4227-A88E-3924E0808ACA}
          */
-        static const FCM::SRVCID EXPORTER_SWF_SERVICE = {0x21efdee6, 0xb062, 0x4227, {0xa8, 0x8e, 0x39, 0x24, 0xe0, 0x80, 0x8a, 0xca}};
+        static const FCM::SRVCID EXPORTER_SWF_SERVICE = {0x21efdee6,
+                                                         0xb062,
+                                                         0x4227,
+                                                         {0xa8, 0x8e, 0x39, 0x24, 0xe0, 0x80, 0x8a, 0xca}};
     }
 
     namespace Exporter::Service {
@@ -283,7 +320,8 @@ namespace Animate {
          *        the default value "false" is used.
          *        This should be used only if the SWF export service (ISWFExportService) is used.
          */
-        constexpr FCM::DictionaryKey kSWFPublishSettingsKey_EnableDeblockingFilter = "SWF.PublishSettings.EnableDeblockingFilter";
+        constexpr FCM::DictionaryKey kSWFPublishSettingsKey_EnableDeblockingFilter =
+            "SWF.PublishSettings.EnableDeblockingFilter";
 
         /**
          * @def   kSWFPublishSettingsKey_EnableMovieCompression
@@ -293,7 +331,8 @@ namespace Animate {
          *        the default value "true" is used.
          *        This should be used only if the SWF export service (ISWFExportService) is used.
          */
-        constexpr FCM::DictionaryKey kSWFPublishSettingsKey_EnableMovieCompression = "SWF.PublishSettings.EnableMovieCompression";
+        constexpr FCM::DictionaryKey kSWFPublishSettingsKey_EnableMovieCompression =
+            "SWF.PublishSettings.EnableMovieCompression";
 
         /**
          * @def   kSWFPublishSettingsKey_MovieCompressionType
@@ -304,7 +343,8 @@ namespace Animate {
          *        set or an invalid value is set, default value of "Deflate" is used.
          *        This should be used only if the SWF export service (ISWFExportService) is used.
          */
-        constexpr FCM::DictionaryKey kSWFPublishSettingsKey_MovieCompressionType = "SWF.PublishSettings.MovieCompressionType";
+        constexpr FCM::DictionaryKey kSWFPublishSettingsKey_MovieCompressionType =
+            "SWF.PublishSettings.MovieCompressionType";
 
         /**
          * @def   kSWFPublishSettingsKey_EnableSizeReport
@@ -354,7 +394,8 @@ namespace Animate {
          *        set or an invalid value is set, the default value "None" is used.
          *        This should be used only if the SWF export service (ISWFExportService) is used.
          */
-        constexpr FCM::DictionaryKey kSWFPublishSettingsKey_HardwareAcceleration = "SWF.PublishSettings.HardwareAcceleration";
+        constexpr FCM::DictionaryKey kSWFPublishSettingsKey_HardwareAcceleration =
+            "SWF.PublishSettings.HardwareAcceleration";
     }
 
     namespace DOM {
@@ -366,9 +407,15 @@ namespace Animate {
              *
              * @note  Textual Representation: {58355F6B-EEF5-4530-8534-A3043663D7B3}
              */
-            static const FCM::SRVCID TWEENER_SERVICE = {0x58355f6b, 0xeef5, 0x4530, {0x85, 0x34, 0xa3, 0x4, 0x36, 0x63, 0xd7, 0xb3}};
+            static const FCM::SRVCID TWEENER_SERVICE = {0x58355f6b,
+                                                        0xeef5,
+                                                        0x4530,
+                                                        {0x85, 0x34, 0xa3, 0x4, 0x36, 0x63, 0xd7, 0xb3}};
 
-            static const FCM::SRVCID TWEENINFO_SERVICE = {0x9b055465, 0x2e8c, 0x429f, {0xb3, 0xe, 0x5c, 0x93, 0xae, 0xfb, 0x3c, 0x15}};
+            static const FCM::SRVCID TWEENINFO_SERVICE = {0x9b055465,
+                                                          0x2e8c,
+                                                          0x429f,
+                                                          {0xb3, 0xe, 0x5c, 0x93, 0xae, 0xfb, 0x3c, 0x15}};
         }
 
         namespace Tween {

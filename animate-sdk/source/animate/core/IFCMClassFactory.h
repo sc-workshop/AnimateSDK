@@ -26,7 +26,6 @@
 #pragma once
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 /* -------------------------------------------------- Macros / Constants */
@@ -68,7 +67,8 @@ namespace FCM {
          *
          * @return FCM_SUCCESS is returned for success, else an error code is returned.
          */
-        virtual FCM::Result _FCMCALL CreateInstance(PIFCMUnknown pUnkOuter, PIFCMCallback pCallback, ConstRefFCMIID iid, PPVoid pAny) = 0;
+        virtual FCM::Result _FCMCALL CreateInstance(PIFCMUnknown pUnkOuter, PIFCMCallback pCallback, ConstRefFCMIID iid,
+                                                    PPVoid pAny) = 0;
     };
 } // namespace FCM
 

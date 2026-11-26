@@ -28,7 +28,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -40,7 +39,10 @@ namespace Animate {
          *
          * @note  Textual Representation:  {2AEF9C73-153E-4CAF-8064-A840266E8E83}
          */
-        FCM::ConstFCMIID IID_IDROP_SHADOW_FILTER = {0x2aef9c73, 0x153e, 0x4caf, {0x80, 0x64, 0xa8, 0x40, 0x26, 0x6e, 0x8e, 0x83}};
+        FCM::ConstFCMIID IID_IDROP_SHADOW_FILTER = {0x2aef9c73,
+                                                    0x153e,
+                                                    0x4caf,
+                                                    {0x80, 0x64, 0xa8, 0x40, 0x26, 0x6e, 0x8e, 0x83}};
     }
 
     /* -------------------------------------------------- Class Declaration */

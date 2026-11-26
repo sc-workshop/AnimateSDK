@@ -29,7 +29,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -41,7 +40,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {7B64D242-D838-4BF8-A14A-C0FA2930D911}
          */
-        FCM::ConstFCMIID IID_IKERNING_PAIR = {0x7b64d242, 0xd838, 0x4bf8, {0xa1, 0x4a, 0xc0, 0xfa, 0x29, 0x30, 0xd9, 0x11}};
+        FCM::ConstFCMIID IID_IKERNING_PAIR = {0x7b64d242,
+                                              0xd838,
+                                              0x4bf8,
+                                              {0xa1, 0x4a, 0xc0, 0xfa, 0x29, 0x30, 0xd9, 0x11}};
     }
 
     /* -------------------------------------------------- Structs / Unions */

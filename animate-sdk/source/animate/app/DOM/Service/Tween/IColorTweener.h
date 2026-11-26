@@ -28,7 +28,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -40,7 +39,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {BA44C10E-6EAA-4AEE-A9E9-F14E9BF83321}
          */
-        FCM::ConstFCMIID IID_ICOLOR_TWEENER = {0xba44c10e, 0x6eaa, 0x4aee, {0xa9, 0xe9, 0xf1, 0x4e, 0x9b, 0xf8, 0x33, 0x21}};
+        FCM::ConstFCMIID IID_ICOLOR_TWEENER = {0xba44c10e,
+                                               0x6eaa,
+                                               0x4aee,
+                                               {0xa9, 0xe9, 0xf1, 0x4e, 0x9b, 0xf8, 0x33, 0x21}};
     }
 
     /* -------------------------------------------------- Class Declaration */
@@ -71,7 +73,8 @@ namespace Animate {
              *
              * @return On success, FCM_SUCCESS is returned, else an error code is returned.
              */
-            virtual FCM::Result _FCMCALL GetColorMatrix(PITween pTween, FCM::U_Int32 offset, Utils::COLOR_MATRIX& colorMatrix) = 0;
+            virtual FCM::Result _FCMCALL GetColorMatrix(PITween pTween, FCM::U_Int32 offset,
+                                                        Utils::COLOR_MATRIX& colorMatrix) = 0;
         };
     }
 }

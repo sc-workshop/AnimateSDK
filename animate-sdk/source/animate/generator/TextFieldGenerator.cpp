@@ -1,7 +1,8 @@
 #include "TextFieldGenerator.h"
 
 namespace Animate::Publisher {
-    void TextFieldGenerator::Generate(wk::Ref<SharedTextFieldWriter> writer, const FCM::AutoPtr<DOM::FrameElement::IClassicText>& textfieldData) {
+    void TextFieldGenerator::Generate(wk::Ref<SharedTextFieldWriter> writer,
+                                      const FCM::AutoPtr<DOM::FrameElement::IClassicText>& textfieldData) {
         FCM::PluginModule& context = FCM::PluginModule::Instance();
         FCM::PluginModule::HostGate elements_gate(FCM::PluginModule::HostScope::Elements);
 
@@ -19,12 +20,14 @@ namespace Animate::Publisher {
 
             textfieldElementBehaviour->IsSelectable(element.isSelectable);
 
-            FCM::AutoPtr<DOM::FrameElement::IModifiableTextBehaviour> modifiableTextfieldBehaviour = textfieldElementBehaviour;
+            FCM::AutoPtr<DOM::FrameElement::IModifiableTextBehaviour> modifiableTextfieldBehaviour =
+                textfieldElementBehaviour;
             if (modifiableTextfieldBehaviour) {
                 modifiableTextfieldBehaviour->GetLineMode(element.lineMode);
             }
 
-            FCM::AutoPtr<DOM::FrameElement::IDynamicTextBehaviour> dynamicTextfieldBehaviour = textfieldElementBehaviour;
+            FCM::AutoPtr<DOM::FrameElement::IDynamicTextBehaviour> dynamicTextfieldBehaviour =
+                textfieldElementBehaviour;
             element.dynamic = dynamicTextfieldBehaviour != nullptr;
 
             writer->Initialize(element);
@@ -56,7 +59,8 @@ namespace Animate::Publisher {
                 textStyle->GetFontSize(textRun.fontSize);
                 textStyle->IsAutoKernEnabled(textRun.autoKern);
 
-                textRun.fontName = context.falloc->GetString16(textStyle.m_Ptr, &DOM::FrameElement::ITextStyle::GetFontName);
+                textRun.fontName =
+                    context.falloc->GetString16(textStyle.m_Ptr, &DOM::FrameElement::ITextStyle::GetFontName);
 
                 FCM::StringRep8 fontStylePtr;
                 textStyle->GetFontStyle(fontStylePtr);

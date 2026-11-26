@@ -18,6 +18,9 @@ namespace Animate::Publisher {
         FilledElementPath();
         FilledElementPath(FCM::AutoPtr<DOM::Service::Shape::IPath> path);
 
+        // Used by hidden raw-shape adapters that reconstruct source segments directly.
+        void AddSegment(const DOM::Utils::SEGMENT& segment);
+
     public:
         bool operator==(const FilledElementPath& other) const;
 

@@ -3,10 +3,10 @@
 #include "animate/publisher/symbol/SymbolContext.h"
 
 namespace Animate::Publisher {
-    FilledElement::FilledElement(SymbolContext& symbol,
-                                 const FCM::AutoPtr<DOM::FrameElement::IShape>& shape,
+    FilledElement::FilledElement(SymbolContext& symbol, const FCM::AutoPtr<DOM::FrameElement::IShape>& shape,
                                  const std::optional<DOM::Utils::MATRIX2D> matrix) :
-        StaticElement(symbol) {
+        StaticElement(symbol),
+        m_shape(shape) {
         FCM::PluginModule& context = FCM::PluginModule::Instance();
 
         if (matrix.has_value()) {
@@ -15,31 +15,40 @@ namespace Animate::Publisher {
 
         auto stroke_generator = context.GetService<DOM::Service::Shape::IShapeService>(DOM::FLA_SHAPE_SERVICE);
 
-        auto region_generator = context.GetService<DOM::Service::Shape::IRegionGeneratorService>(DOM::FLA_REGION_GENERATOR_SERVICE);
+        fill = BuildFilledRegions(symbol, shape.m_Ptr);
 
         {
-            // The shape and region services share document-global shape caches which are not
-            // safe to touch from two threads. Conversion and region building also keep the
-            // returned region list backed by host memory, so all of it stays under the gate.
+            // Stroke conversion shares the same document-global shape caches and returns a
+            // host-backed region list, so conversion and copying stay under the gate.
+            auto region_generator =
+                context.GetService<DOM::Service::Shape::IRegionGeneratorService>(DOM::FLA_REGION_GENERATOR_SERVICE);
             FCM::PluginModule::HostGate host_gate(FCM::PluginModule::HostScope::Shape);
 
-            {
-                FCM::FCMListPtr regions;
-                region_generator->GetFilledRegions(shape, regions.m_Ptr);
+            FCM::AutoPtr<DOM::FrameElement::IShape> stroke_fill;
+            stroke_generator->ConvertStrokeToFill(shape, stroke_fill.m_Ptr);
 
-                AddRegions(symbol, regions, fill);
-            }
+            FCM::FCMListPtr regions;
+            region_generator->GetFilledRegions(stroke_fill, regions.m_Ptr);
 
-            {
-                FCM::AutoPtr<DOM::FrameElement::IShape> stroke_fill;
-                stroke_generator->ConvertStrokeToFill(shape, stroke_fill.m_Ptr);
-
-                FCM::FCMListPtr regions;
-                region_generator->GetFilledRegions(stroke_fill, regions.m_Ptr);
-
-                AddRegions(symbol, regions, stroke);
-            }
+            AddRegions(symbol, regions, stroke);
         }
+    }
+
+    FilledElement::Contour FilledElement::BuildFilledRegions(SymbolContext& symbol, DOM::FrameElement::PIShape shape) {
+        FCM::PluginModule& context = FCM::PluginModule::Instance();
+        auto region_generator =
+            context.GetService<DOM::Service::Shape::IRegionGeneratorService>(DOM::FLA_REGION_GENERATOR_SERVICE);
+
+        Contour result;
+        FCM::PluginModule::HostGate host_gate(FCM::PluginModule::HostScope::Shape);
+
+        FCM::FCMListPtr regions;
+        FCM::Result status = region_generator->GetFilledRegions(shape, regions.m_Ptr);
+        if (!FCM_SUCCESS_CODE(status) || !regions.m_Ptr)
+            return result;
+
+        AddRegions(symbol, regions, result);
+        return result;
     }
 
     bool FilledElement::operator==(const FilledElement& other) const {
@@ -62,7 +71,8 @@ namespace Animate::Publisher {
         return true;
     }
 
-    void FilledElement::AddRegions(SymbolContext& symbol, FCM::FCMListPtr regions, std::vector<FilledElementRegion>& elements) {
+    void FilledElement::AddRegions(SymbolContext& symbol, FCM::FCMListPtr regions,
+                                   std::vector<FilledElementRegion>& elements) {
         uint32_t region_count;
         regions->Count(region_count);
 
@@ -76,8 +86,8 @@ namespace Animate::Publisher {
     }
 
     DOM::Utils::RECT FilledElement::Bound() const {
-        DOM::Utils::RECT result {{-std::numeric_limits<float>::max(), -std::numeric_limits<float>::max()},
-                                 {std::numeric_limits<float>::max(), std::numeric_limits<float>::max()}};
+        DOM::Utils::RECT result{{-std::numeric_limits<float>::max(), -std::numeric_limits<float>::max()},
+                                {std::numeric_limits<float>::max(), std::numeric_limits<float>::max()}};
 
         for (const FilledElementRegion& region : fill) {
             result = result + region.Bound();

@@ -28,7 +28,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -41,7 +40,10 @@ namespace Animate {
          * @note  Textual Representation:
              {E9F0B6DB-9611-4BD8-A4AD-2C6EAE7B242B}
          */
-        FCM::ConstFCMIID IID_IMedia3D_EXPORT_SERVICE = {0xe9f0b6db, 0x9611, 0x4bd8, {0xa4, 0xad, 0x2c, 0x6e, 0xae, 0x7b, 0x24, 0x2b}};
+        FCM::ConstFCMIID IID_IMedia3D_EXPORT_SERVICE = {0xe9f0b6db,
+                                                        0x9611,
+                                                        0x4bd8,
+                                                        {0xa4, 0xad, 0x2c, 0x6e, 0xae, 0x7b, 0x24, 0x2b}};
     }
 
     /* -------------------------------------------------- Class Declaration */
@@ -65,7 +67,8 @@ namespace Animate {
              *
              * @return On success, FCM_SUCCESS is returned, else an error code is returned.
              */
-            virtual FCM::Result _FCMCALL CopyFilesTo(const DOM::IFLADocument* pFlaDocument, const FCM::CStringRep16 libPath, FCM::CStringRep16 destPath) = 0;
+            virtual FCM::Result _FCMCALL CopyFilesTo(const DOM::IFLADocument* pFlaDocument,
+                                                     const FCM::CStringRep16 libPath, FCM::CStringRep16 destPath) = 0;
         };
     }
 }

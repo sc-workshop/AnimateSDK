@@ -23,7 +23,9 @@ namespace Animate::Publisher {
         END_INTERFACE_MAP
 
     public:
-        FCM::Result _FCMCALL Publish(DOM::PIFLADocument document, const FCM::PIFCMDictionary publishConfig, const FCM::PIFCMDictionary projectConfig) {
+        FCM::Result _FCMCALL Publish(DOM::PIFLADocument document, const FCM::PIFCMDictionary publishConfig,
+                                     const FCM::PIFCMDictionary projectConfig) {
+            FCM::PluginModule::Instance().SetHostThread();
             ConfigT& config = ActiveConfig();
             config.SetDocument(document, publishConfig, projectConfig);
 
@@ -32,17 +34,17 @@ namespace Animate::Publisher {
                 return FCM_INVALID_PARAM;
             }
 
-            PublisherT publisher {};
+            PublisherT publisher{};
             publisher.Publish(config);
 
             config.Reset();
             GenericPublisherConfig::activeDocumentInstance = nullptr;
+            FCM::PluginModule::Instance().ClearHostThread();
 
             return FCM_SUCCESS;
         }
 
-        FCM::Result _FCMCALL Publish(DOM::PIFLADocument /*document*/,
-                                     DOM::PITimeline /*pTimeline*/,
+        FCM::Result _FCMCALL Publish(DOM::PIFLADocument /*document*/, DOM::PITimeline /*pTimeline*/,
                                      const Exporter::Service::RANGE& /*frameRange*/,
                                      const FCM::PIFCMDictionary /*publishSettings*/,
                                      const FCM::PIFCMDictionary /*config*/
@@ -57,7 +59,8 @@ namespace Animate::Publisher {
         static ConfigT& ActiveConfig();
     };
 
-    inline FCM::Result RegisterPublisher(FCM::PIFCMDictionary plugins, FCM::FCMCLSID document_id, FCM::FCMCLSID publisher_id, const ModuleInfo& module_info) {
+    inline FCM::Result RegisterPublisher(FCM::PIFCMDictionary plugins, FCM::FCMCLSID document_id,
+                                         FCM::FCMCLSID publisher_id, const ModuleInfo& module_info) {
         FCM::Result result;
 
         /*
@@ -105,7 +108,8 @@ namespace Animate::Publisher {
 
             // Level 2 Dictionary
             FCM::AutoPtr<FCM::IFCMDictionary> category;
-            result = plugin->AddLevel((const FCM::StringRep8) Application::kApplicationCategoryKey_Publisher, category.m_Ptr);
+            result = plugin->AddLevel((const FCM::StringRep8) Application::kApplicationCategoryKey_Publisher,
+                                      category.m_Ptr);
 
             // Level 3 Dictionary
             result = category->Add((const FCM::StringRep8) Application::kApplicationCategoryKey_Name,
@@ -124,7 +128,8 @@ namespace Animate::Publisher {
                                    (FCM::U_Int32) std::strlen(module_info.publisher_ui_id) + 1);
 
             FCM::AutoPtr<FCM::IFCMDictionary> pDocs;
-            result = category->AddLevel((const FCM::StringRep8) Application::kApplicationPublisherKey_TargetDocs, pDocs.m_Ptr);
+            result = category->AddLevel((const FCM::StringRep8) Application::kApplicationPublisherKey_TargetDocs,
+                                        pDocs.m_Ptr);
 
             // Level 4 Dictionary
             result = pDocs->Add(((std::string) document_id).c_str(), FCMDictRecTypeID::StringRep8, (void*) "", 1);

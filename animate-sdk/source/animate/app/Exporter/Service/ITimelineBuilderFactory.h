@@ -24,7 +24,6 @@
  */
 #pragma once
 #include "IFrameCommandGenerator.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 /* -------------------------------------------------- Macros / Constants */
@@ -35,7 +34,10 @@ namespace Animate::Exporter::Service {
      *
      * @note  Textual Representation:  {19C111B8-283E-4CE5-A82F-DFB28E177397}
      */
-    FCM::ConstFCMIID IID_ITIMELINE_BUILDER_FACTORY = {0x19c111b8, 0x283e, 0x4ce5, {0xa8, 0x2f, 0xdf, 0xb2, 0x8e, 0x17, 0x73, 0x97}};
+    FCM::ConstFCMIID IID_ITIMELINE_BUILDER_FACTORY = {0x19c111b8,
+                                                      0x283e,
+                                                      0x4ce5,
+                                                      {0xa8, 0x2f, 0xdf, 0xb2, 0x8e, 0x17, 0x73, 0x97}};
 }
 
 /* -------------------------------------------------- Class Declaration */

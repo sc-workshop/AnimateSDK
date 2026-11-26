@@ -28,7 +28,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -40,7 +39,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {82567309-5FAD-4948-9B83-CD8F4C0BF77C}
          */
-        FCM::ConstFCMIID IID_IGRADIENT_FILL_STYLE = {0x82567309, 0x5fad, 0x4948, {0x9b, 0x83, 0xcd, 0x8f, 0x4c, 0xb, 0xf7, 0x7c}};
+        FCM::ConstFCMIID IID_IGRADIENT_FILL_STYLE = {0x82567309,
+                                                     0x5fad,
+                                                     0x4948,
+                                                     {0x9b, 0x83, 0xcd, 0x8f, 0x4c, 0xb, 0xf7, 0x7c}};
     }
 
     /* -------------------------------------------------- Enums */

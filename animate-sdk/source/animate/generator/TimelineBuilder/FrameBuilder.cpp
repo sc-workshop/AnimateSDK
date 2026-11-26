@@ -5,6 +5,7 @@
 #include "animate/publisher/wheelchair/AdobeWheelchair.h"
 
 #include <algorithm>
+#include <format>
 #include <memory>
 #include <mutex>
 #include <ranges>
@@ -90,6 +91,12 @@ namespace Animate::Publisher {
     }
 
     std::u16string FrameBuilder::GetInstanceName(DOM::FrameElement::ISymbolInstance* item) {
+        // This workaround calls into native Animate code and reads host-owned strings. Without
+        // the same per-call gate used by the DOM path, parallel root preparation could observe
+        // a half-updated name string and turn a named instance into an unnamed one. That changes
+        // the required flag and therefore the static/movieclip choice.
+        FCM::PluginModule::HostGate elements_gate(FCM::PluginModule::HostScope::Elements);
+
         AdobeWheelchair& wheelchair = AdobeWheelchair::Instance();
         if (!wheelchair.CPicObj_IsButton || !wheelchair.CPicSprite_GetName)
             return u"";
@@ -107,7 +114,8 @@ namespace Animate::Publisher {
         bool isButton;
         {
             using CPicObjIsButtonFN = bool (*)(std::uintptr_t);
-            CPicObjIsButtonFN CPicObj_IsButton = *(CPicObjIsButtonFN*) (*(std::uintptr_t*) (page) + wheelchair.CPicObj_IsButton);
+            CPicObjIsButtonFN CPicObj_IsButton =
+                *(CPicObjIsButtonFN*) (*(std::uintptr_t*) (page) + wheelchair.CPicObj_IsButton);
             isButton = CPicObj_IsButton(page);
         }
 
@@ -141,15 +149,12 @@ namespace Animate::Publisher {
 #elif defined(__APPLE__)
             uint8_t flags = *(uint8_t*) (instanceNameString);
 
-            // size_t instanceNameLength = 0;
-            if (flags & 1) // long string
-            {
+            if (flags & 1) {
+                // Long string. fields[1] is the host size field and fields[2] is the data.
                 const uint64_t* fields = reinterpret_cast<const uint64_t*>(instanceNameString);
-                // instanceNameLength = (size_t)fields[1];                      // size field
-                instanceName = reinterpret_cast<const char16_t*>(fields[2]); // data field
-            } else                                                           // short string
-            {
-                // instanceNameLength = flags >> 1; // size stored in upper 7 bits
+                instanceName = reinterpret_cast<const char16_t*>(fields[2]);
+            } else {
+                // Short string. The upper seven flag bits hold the length.
                 instanceName = reinterpret_cast<const char16_t*>((uint8_t*) instanceNameString + 2);
             }
 #endif
@@ -332,15 +337,19 @@ namespace Animate::Publisher {
                 m_frame->GetRigProperties(position, props);
                 matrix = *matrix * props.matrix;
             }
-        }
 
-        if (frame_color.Identity()) {
-            if (m_color_tweener) {
-                color = DOM::Utils::COLOR_MATRIX();
-                m_color_tweener->GetColorMatrix(m_base_tween, m_position, *color);
+            // The color tweener is an FCM service. Its host path calls CPicFrame::FrameNum(),
+            // which can call CPicLayer::UpdateFrames(), and GetKeyObject(), which lazily writes
+            // an observer link into the frame. Both mutate document-owned state, so this call
+            // needs the same Elements gate as the neighbouring tween reads.
+            if (frame_color.Identity()) {
+                if (m_color_tweener) {
+                    color = DOM::Utils::COLOR_MATRIX();
+                    m_color_tweener->GetColorMatrix(m_base_tween, m_position, *color);
+                }
+            } else {
+                color = frame_color;
             }
-        } else {
-            color = frame_color;
         }
 
         if (frame_blend != FCM::BlendMode::NORMAL) {
@@ -380,7 +389,13 @@ namespace Animate::Publisher {
                 const uint32_t linkedSpan = element.linkedSpan;
                 const uint32_t linkedEndFrame = element.linkedEndFrame;
 
-                DeclareFrameElement(element.sourceFrameElement, 0, element, std::nullopt, element.declarationOffset, element.declaredPlayback, filters);
+                DeclareFrameElement(element.sourceFrameElement,
+                                    0,
+                                    element,
+                                    std::nullopt,
+                                    element.declarationOffset,
+                                    element.declaredPlayback,
+                                    filters);
 
                 element.name = name;
                 element.matrix = matrix;
@@ -404,7 +419,8 @@ namespace Animate::Publisher {
             // loop="single frame" and no explicit firstFrame freezes here in Animate.
             if (element.symbol && element.declaredPlayback) {
                 const uint32_t sourceDuration = element.symbol->duration != 0 ? element.symbol->duration : 1;
-                element.lastPlaybackFrame = FrameIterator(*element.declaredPlayback, sourceDuration).MapSourceFrame(m_position);
+                element.lastPlaybackFrame =
+                    FrameIterator(*element.declaredPlayback, sourceDuration).MapSourceFrame(m_position);
             }
 
             // Update element remaining frames counter
@@ -430,7 +446,8 @@ namespace Animate::Publisher {
         m_static_elements.Clear();
     }
 
-    void FrameBuilder::DeclareFrameElements(FCM::FCMListPtr frameElements, std::optional<Matrix_t> base_transform, bool reverse, uint32_t offset) {
+    void FrameBuilder::DeclareFrameElements(FCM::FCMListPtr frameElements, std::optional<Matrix_t> base_transform,
+                                            bool reverse, uint32_t offset) {
         uint32_t frameElementsCount = 0;
         {
             FCM::PluginModule::HostGate elements_gate(FCM::PluginModule::HostScope::Elements);
@@ -446,7 +463,14 @@ namespace Animate::Publisher {
                 FCM::PluginModule::HostGate elements_gate(FCM::PluginModule::HostScope::Elements);
                 frameElement = frameElements[index];
             }
-            DeclareFrameElement(frameElement, existingElementsCount, element, base_transform, offset);
+            DeclareFrameElement(frameElement,
+                                existingElementsCount,
+                                element,
+                                base_transform,
+                                offset,
+                                std::nullopt,
+                                std::nullopt,
+                                index);
 
             if (element.reference)
                 m_elements.push_back(element);
@@ -465,12 +489,11 @@ namespace Animate::Publisher {
     }
 
     void FrameBuilder::DeclareFrameElement(const FCM::AutoPtr<DOM::FrameElement::IFrameDisplayElement>& frameElement,
-                                           uint32_t existingElementsCount,
-                                           FrameBuilderElement& element,
-                                           std::optional<Matrix_t> baseMatrix,
-                                           uint32_t offset,
+                                           uint32_t existingElementsCount, FrameBuilderElement& element,
+                                           std::optional<Matrix_t> baseMatrix, uint32_t offset,
                                            std::optional<LoopingContext> playbackOverride,
-                                           std::optional<FCM::FCMListPtr> filtersOverride) {
+                                           std::optional<FCM::FCMListPtr> filtersOverride,
+                                           std::optional<uint32_t> sourceSlot) {
         using namespace Animate::DOM::FrameElement;
         using namespace FCM;
 
@@ -478,6 +501,8 @@ namespace Animate::Publisher {
 
         element.sourceFrameElement = frameElement;
         element.declarationOffset = offset;
+        if (sourceSlot)
+            element.sourceSlot = sourceSlot;
 
         // Transform
         Matrix_t matrix;
@@ -537,6 +562,7 @@ namespace Animate::Publisher {
             AutoPtr<DOM::LibraryItem::ISymbolItem> symbolItem = libraryItem;
 
             SymbolContext symbol(libraryItem);
+            symbol.isMaskContent = m_symbol.isMaskContent;
             if (symbolInstanceItem) {
                 color = Color_t();
                 {
@@ -552,7 +578,8 @@ namespace Animate::Publisher {
                 // Instance name
                 {
                     FCM::PluginModule::HostGate elements_gate(FCM::PluginModule::HostScope::Elements);
-                    element.name = context.falloc->GetString16(movieClipElement, &DOM::FrameElement::IMovieClip::GetName);
+                    element.name =
+                        context.falloc->GetString16(movieClipElement, &DOM::FrameElement::IMovieClip::GetName);
 
                     movieClipElement->GetBlendMode(element.blend_mode);
                     movieClipElement->IsVisible(element.visible);
@@ -579,17 +606,18 @@ namespace Animate::Publisher {
             if (graphicItem) {
                 LoopingContext raw(graphicItem);
                 const uint64_t currentPosition = m_builder.iterator.Position();
-                const uint32_t exposedDuration = offset < m_duration ? m_duration - offset : 1;
 
                 // Animate keeps a graphic on the frame it had reached when the timeline switches
                 // to "single frame" without an explicit firstFrame. The XFL omits firstFrame in
                 // that case, so inherit it from the outgoing graphic on the same layer slot.
                 if (raw.GetMode() == LoopingContext::LoopMode::ANIMATION_SINGLE_FRAME && raw.GetStartFrame() == 0) {
-                    const auto previous = std::ranges::find_if(m_previousElements, [&](const FrameBuilderElement& other) {
-                        if (!other.symbol || other.lastPlaybackFrame == LoopingContext::kUnspecifiedFrame)
-                            return false;
-                        return other.symbol->name == symbol.name && other.symbol->type == symbol.type && other.symbol->linkage_name == symbol.linkage_name;
-                    });
+                    const auto previous =
+                        std::ranges::find_if(m_previousElements, [&](const FrameBuilderElement& other) {
+                            if (!other.symbol || other.lastPlaybackFrame == LoopingContext::kUnspecifiedFrame)
+                                return false;
+                            return other.symbol->name == symbol.name && other.symbol->type == symbol.type &&
+                                   other.symbol->linkage_name == symbol.linkage_name;
+                        });
                     if (previous != m_previousElements.end()) {
                         raw = LoopingContext(LoopingContext::LoopMode::ANIMATION_SINGLE_FRAME,
                                              previous->lastPlaybackFrame,
@@ -601,17 +629,23 @@ namespace Animate::Publisher {
                 // A graphic can be placed again on a later keyframe of any type. Link by baked
                 // output position, not by authored start frame: that also covers a parent playback
                 // which begins part-way through this keyframe.
-                const bool hasPlaybackIdentity =
-                    raw.GetMode() != LoopingContext::LoopMode::ANIMATION_LOOP || raw.GetStartFrame() != 0 || raw.HasEndFrame() || offset != 0;
+                const bool hasPlaybackIdentity = raw.GetMode() != LoopingContext::LoopMode::ANIMATION_LOOP ||
+                                                 raw.GetStartFrame() != 0 || raw.HasEndFrame() || offset != 0;
                 if (hasPlaybackIdentity) {
                     const auto searchBegin = m_elements.begin();
                     const auto searchEnd = searchBegin + existingElementsCount;
                     auto existing = std::ranges::find_if(searchBegin, searchEnd, [&](const FrameBuilderElement& other) {
-                        if (!other.symbol.has_value() || other.framesCount == 0 || other.linkedPosition == LoopingContext::kUnspecifiedFrame ||
-                            other.name != element.name)
+                        if (!other.symbol.has_value() || other.framesCount == 0 ||
+                            other.linkedPosition == LoopingContext::kUnspecifiedFrame || other.name != element.name)
                             return false;
-                        if (other.symbol->name != symbol.name || other.symbol->type != symbol.type || other.symbol->linkage_name != symbol.linkage_name ||
-                            other.symbol->looping.GetMode() != raw.GetMode() || other.linkedEndFrame != raw.GetEndFrame())
+                        // Same symbol and name can still be two different DOM instances.
+                        // Never merge their live baked runs or the later one loses its matrix.
+                        if (element.sourceSlot && other.sourceSlot != element.sourceSlot)
+                            return false;
+                        if (other.symbol->name != symbol.name || other.symbol->type != symbol.type ||
+                            other.symbol->linkage_name != symbol.linkage_name ||
+                            other.symbol->looping.GetMode() != raw.GetMode() ||
+                            other.linkedEndFrame != raw.GetEndFrame())
                             return false;
 
                         const uint64_t endPosition = (uint64_t) other.linkedPosition + other.linkedSpan;
@@ -647,10 +681,10 @@ namespace Animate::Publisher {
                 symbol.looping = resolvedPlayback;
                 element.framesCount = resolvedVisibleSpan;
 
-                // The first keyframe of a classic tween can still have start frame 0 and no
-                // explicit loop properties. A resolved run longer than the exposed part of this
-                // keyframe proves later keyframes are linked, so seed the link state from here.
-                const bool linkable = hasPlaybackIdentity || resolvedVisibleSpan != exposedDuration;
+                // A graphic that lives longer than one output frame needs link state even when its
+                // raw playback is plain (loop/start 0/no end). Without it, the next frame of the
+                // same keyframe cannot find the live element and appends a second instance.
+                const bool linkable = hasPlaybackIdentity || resolvedVisibleSpan > 1;
                 if (linkable) {
                     element.linkedPosition = (uint32_t) currentPosition;
                     element.linkedSpan = resolvedVisibleSpan;
@@ -659,6 +693,10 @@ namespace Animate::Publisher {
                 bakedGraphic = true;
             }
 
+            // A symbol instance breaks the current static run. Flush queued vector
+            // fills into their own group first. InvalidateStaticState() only clears
+            // and would silently drop fills that share this frame with a baked graphic.
+            ReleaseStatic(element.name);
             element.symbol = std::move(symbol);
             InvalidateStaticState();
             element.reference = m_resources.AddLibraryItem(*element.symbol, libraryItem, is_required());
@@ -678,7 +716,8 @@ namespace Animate::Publisher {
 
                 AutoPtr<IModifiableTextBehaviour> modifiableTextfieldBehaviour = textfieldElementBehaviour;
                 if (modifiableTextfieldBehaviour) {
-                    element.name = context.falloc->GetString16(modifiableTextfieldBehaviour.m_Ptr, &IModifiableTextBehaviour::GetInstanceName);
+                    element.name = context.falloc->GetString16(modifiableTextfieldBehaviour.m_Ptr,
+                                                               &IModifiableTextBehaviour::GetInstanceName);
                 }
             }
         }
@@ -722,7 +761,8 @@ namespace Animate::Publisher {
         m_keyframe_static_state = StaticElementsState::Invalid;
     }
 
-    uint32_t FrameBuilder::GetSymbolDuration(const SymbolContext& symbol, const FCM::AutoPtr<DOM::LibraryItem::ISymbolItem>& symbolItem) {
+    uint32_t FrameBuilder::GetSymbolDuration(const SymbolContext& symbol,
+                                             const FCM::AutoPtr<DOM::LibraryItem::ISymbolItem>& symbolItem) {
         if (symbol.duration != 0)
             return symbol.duration;
         if (!symbolItem)
@@ -735,23 +775,26 @@ namespace Animate::Publisher {
         }
 
         uint32_t duration = 0;
-        if (timeline)
+        if (timeline) {
+            FCM::PluginModule::HostGate structure_gate(FCM::PluginModule::HostScope::Structure);
             timeline->GetMaxFrameCount(duration);
+        }
 
         return duration != 0 ? duration : 1;
     }
 
-    FrameBuilder::GraphicPlayback FrameBuilder::ResolveGraphicPlayback(const SymbolContext& symbol,
-                                                                       const LoopingContext& raw,
-                                                                       const FCM::AutoPtr<DOM::LibraryItem::ISymbolItem>& symbolItem,
-                                                                       uint32_t offset) {
+    FrameBuilder::GraphicPlayback FrameBuilder::ResolveGraphicPlayback(
+        const SymbolContext& symbol, const LoopingContext& raw,
+        const FCM::AutoPtr<DOM::LibraryItem::ISymbolItem>& symbolItem, uint32_t offset) {
         const uint32_t sourceDuration = GetSymbolDuration(symbol, symbolItem);
         const uint32_t rawStart = raw.GetStartFrame();
         const LoopingContext::LoopMode mode = raw.GetMode();
 
         // A single-frame graphic holds its authored first frame for the whole keyframe. Adding the
         // keyframe offset would drift it to a different frame when sampled from a baked parent.
-        const uint64_t unwrappedStart = mode == LoopingContext::LoopMode::ANIMATION_SINGLE_FRAME ? (uint64_t) rawStart : (uint64_t) rawStart + offset;
+        const uint64_t unwrappedStart = mode == LoopingContext::LoopMode::ANIMATION_SINGLE_FRAME
+                                            ? (uint64_t) rawStart
+                                            : (uint64_t) rawStart + offset;
         uint32_t start = unwrappedStart >= sourceDuration ? sourceDuration - 1 : (uint32_t) unwrappedStart;
 
         const bool hasEnd = raw.HasEndFrame();
@@ -832,8 +875,9 @@ namespace Animate::Publisher {
                 // A single-frame graphic holds its authored first frame for the whole keyframe.
                 // A later keyframe with a different first frame is a different baked symbol,
                 // even though its start numerically follows the previous one.
-                const bool startMatches = mode == LoopingContext::LoopMode::ANIMATION_SINGLE_FRAME ? (uint64_t) next.GetStartFrame() == rawStart
-                                                                                                   : (uint64_t) next.GetStartFrame() == expectedStart + span;
+                const bool startMatches = mode == LoopingContext::LoopMode::ANIMATION_SINGLE_FRAME
+                                              ? (uint64_t) next.GetStartFrame() == rawStart
+                                              : (uint64_t) next.GetStartFrame() == expectedStart + span;
                 if (next.GetMode() != mode || !startMatches || next.HasEndFrame() != raw.HasEndFrame() ||
                     (raw.HasEndFrame() && next.GetEndFrame() != raw.GetEndFrame()))
                     continue;
@@ -874,7 +918,8 @@ namespace Animate::Publisher {
 
         // Keep ordinary full-length looped graphics on the normal symbol so they dedupe with
         // exported roots and with other plain instances of the same library item.
-        if (mode == LoopingContext::LoopMode::ANIMATION_LOOP && start == 0 && end == sourceDuration && bakedFrameCount == sourceDuration)
+        if (mode == LoopingContext::LoopMode::ANIMATION_LOOP && start == 0 && end == sourceDuration &&
+            bakedFrameCount == sourceDuration)
             playback = LoopingContext();
 
         return {playback, bakedFrameCount, span};
@@ -915,9 +960,10 @@ namespace Animate::Publisher {
         if (!reference)
             return;
 
-        auto existing = std::find_if(m_elements.begin(), m_elements.end(), [&reference, &name](const FrameBuilderElement& element) {
-            return element.reference == reference && element.name == name && element.isVector;
-        });
+        auto existing =
+            std::find_if(m_elements.begin(), m_elements.end(), [&reference, &name](const FrameBuilderElement& element) {
+                return element.reference == reference && element.name == name && element.isVector;
+            });
 
         // Add only if there is no such element already
         if (existing == m_elements.end()) {

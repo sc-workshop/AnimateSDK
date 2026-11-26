@@ -24,7 +24,6 @@
  */
 #pragma once
 #include "ITimelineBuilder2.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 /* -------------------------------------------------- Macros / Constants */
@@ -35,7 +34,10 @@ namespace Animate::Exporter::Service {
      *
      * @note  Textual Representation:  {F1478D8D-9046-41B9-912F-679E52FD0D24}
      */
-    FCM::ConstFCMIID IID_ITIMELINE_BUILDER_3 = {0xf1478d8d, 0x9046, 0x41b9, {0x91, 0x2f, 0x67, 0x9e, 0x52, 0xfd, 0xd, 0x24}};
+    FCM::ConstFCMIID IID_ITIMELINE_BUILDER_3 = {0xf1478d8d,
+                                                0x9046,
+                                                0x41b9,
+                                                {0x91, 0x2f, 0x67, 0x9e, 0x52, 0xfd, 0xd, 0x24}};
 }
 
 /* -------------------------------------------------- Class Declaration */
@@ -66,7 +68,8 @@ namespace Animate::Exporter::Service {
          *
          * @return On success, FCM_SUCCESS is returned, else an error code is returned.
          */
-        virtual FCM::Result _FCMCALL Update3dDisplayTransform(FCM::U_Int32 objectId, const DOM::Utils::MATRIX3D& matrix) = 0;
+        virtual FCM::Result _FCMCALL Update3dDisplayTransform(FCM::U_Int32 objectId,
+                                                              const DOM::Utils::MATRIX3D& matrix) = 0;
     };
 }
 

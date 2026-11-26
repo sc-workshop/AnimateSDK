@@ -28,7 +28,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -40,7 +39,10 @@ namespace Animate {
          *
          * @note  Textual Representation:  {28DC1E66-066F-4ABA-92A0-AA9DB74B9853}
          */
-        FCM::ConstFCMIID IID_IRADIAL_COLOR_GRADIENT = {0x28dc1e66, 0x66f, 0x4aba, {0x92, 0xa0, 0xaa, 0x9d, 0xb7, 0x4b, 0x98, 0x53}};
+        FCM::ConstFCMIID IID_IRADIAL_COLOR_GRADIENT = {0x28dc1e66,
+                                                       0x66f,
+                                                       0x4aba,
+                                                       {0x92, 0xa0, 0xaa, 0x9d, 0xb7, 0x4b, 0x98, 0x53}};
     }
 
     /* -------------------------------------------------- Class Declaration */

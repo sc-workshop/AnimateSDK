@@ -27,7 +27,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -153,7 +152,8 @@ namespace Animate {
              *
              * @return On success, FCM_SUCCESS is returned, else an error code is returned.
              */
-            virtual FCM::Result _FCMCALL GetFrameElementsByType(FCM::ConstFCMIID& iid, FCM::PIFCMList& pFrameElementsList) = 0;
+            virtual FCM::Result _FCMCALL GetFrameElementsByType(FCM::ConstFCMIID& iid,
+                                                                FCM::PIFCMList& pFrameElementsList) = 0;
 
             /**
              * @brief  This function gets the start frame index of the frame span.

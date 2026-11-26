@@ -29,7 +29,6 @@
 #include "animate/app/DOM/DOMDeclarations.h"
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 /* -------------------------------------------------- Macros / Constants */
@@ -41,7 +40,10 @@ namespace Animate::Exporter::Service {
      *
      * @note  Textual Representation:  {BC49188C-B9F7-4BCA-AA58-ED3CD9BCFCC7}
      */
-    FCM::ConstFCMIID IID_IRESOURCE_PALETTE = {0xbc49188c, 0xb9f7, 0x4bca, {0xaa, 0x58, 0xed, 0x3c, 0xd9, 0xbc, 0xfc, 0xc7}};
+    FCM::ConstFCMIID IID_IRESOURCE_PALETTE = {0xbc49188c,
+                                              0xb9f7,
+                                              0x4bca,
+                                              {0xaa, 0x58, 0xed, 0x3c, 0xd9, 0xbc, 0xfc, 0xc7}};
 }
 
 /* -------------------------------------------------- Class Declaration */
@@ -71,7 +73,8 @@ namespace Animate::Exporter::Service {
          *
          * @return On success, FCM_SUCCESS is returned, else an error code is returned.
          */
-        virtual FCM::Result _FCMCALL AddSymbol(FCM::U_Int32 resourceId, FCM::StringRep16 pName, Exporter::Service::PITimelineBuilder pTimelineBuilder) = 0;
+        virtual FCM::Result _FCMCALL AddSymbol(FCM::U_Int32 resourceId, FCM::StringRep16 pName,
+                                               Exporter::Service::PITimelineBuilder pTimelineBuilder) = 0;
 
         /**
          * @brief  This function is invoked to add a shape to the resource palette.
@@ -144,7 +147,8 @@ namespace Animate::Exporter::Service {
          *
          * @return On success, FCM_SUCCESS is returned, otherwise an error code is returned.
          */
-        virtual FCM::Result _FCMCALL AddClassicText(FCM::U_Int32 resourceId, DOM::FrameElement::PIClassicText pClassicText) = 0;
+        virtual FCM::Result _FCMCALL AddClassicText(FCM::U_Int32 resourceId,
+                                                    DOM::FrameElement::PIClassicText pClassicText) = 0;
 
         /**
          * @brief  This function is invoked every time a resource is encountered during the

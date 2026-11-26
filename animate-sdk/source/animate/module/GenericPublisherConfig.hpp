@@ -5,7 +5,8 @@
 namespace Animate::Publisher {
     class GenericPublisherConfig {
     public:
-        virtual void SetDocument(DOM::PIFLADocument document, const FCM::PIFCMDictionary /*settings*/, const FCM::PIFCMDictionary /*publishSettings*/) {
+        virtual void SetDocument(DOM::PIFLADocument document, const FCM::PIFCMDictionary /*settings*/,
+                                 const FCM::PIFCMDictionary /*publishSettings*/) {
             activeDocument = document;
             activeDocumentInstance = this;
         }

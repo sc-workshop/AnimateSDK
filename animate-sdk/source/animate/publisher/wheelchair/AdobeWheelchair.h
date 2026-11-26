@@ -4,8 +4,8 @@
 
 namespace Animate {
     // Class with any kind of offset to different classes
-    // This class was created with the goal of fixing some Adobe Wheelchairs by obtaining the necessary data directly, using offsets in memory
-    // not good, but its the only way...
+    // This class was created with the goal of fixing some Adobe Wheelchairs by obtaining the necessary data directly,
+    // using offsets in memory not good, but its the only way...
     class AdobeWheelchair {
     public:
         static AdobeWheelchair& Instance() {

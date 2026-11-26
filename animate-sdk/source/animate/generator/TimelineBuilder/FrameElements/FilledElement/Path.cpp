@@ -32,6 +32,22 @@ namespace Animate::Publisher {
         }
     };
 
+    void FilledElementPath::AddSegment(const DOM::Utils::SEGMENT& segment) {
+        switch (segment.segmentType) {
+            case DOM::Utils::SegmentType::LINE_SEGMENT:
+                CreateSegment<FilledElementPathLineSegment>(segment);
+                break;
+
+            case DOM::Utils::SegmentType::CUBIC_BEZIER_SEGMENT:
+                CreateSegment<FilledElementPathCubicSegment>(segment);
+                break;
+
+            case DOM::Utils::SegmentType::QUAD_BEZIER_SEGMENT:
+                CreateSegment<FilledElementPathQuadSegment>(segment);
+                break;
+        }
+    }
+
     const FilledElementPathSegment& FilledElementPath::GetSegment(size_t index) const {
         return *m_segments[index];
     }

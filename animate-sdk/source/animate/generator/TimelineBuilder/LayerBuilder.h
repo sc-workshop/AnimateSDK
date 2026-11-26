@@ -81,7 +81,8 @@ namespace Animate::Publisher {
         void AddModifier(SharedMovieclipWriter& writer, MaskedLayerState type);
 
     public:
-        LayerBuilder(LayerBuilderContext& context, FCM::AutoPtr<DOM::ILayer2> layer, uint32_t duration, ResourcePublisher& resources, SymbolContext& info);
+        LayerBuilder(LayerBuilderContext& context, FCM::AutoPtr<DOM::ILayer2> layer, uint32_t duration,
+                     ResourcePublisher& resources, SymbolContext& info);
 
         void operator()(SharedMovieclipWriter& writer);
 
@@ -109,16 +110,15 @@ namespace Animate::Publisher {
         FrameBuilder frameBuilder;
 
     public:
-        static void ProcessLayerFrame(LayerBuilderContext& build_context,
-                                      std::vector<LayerBuilder>& layers,
-                                      SharedMovieclipWriter& writer,
-                                      size_t layer_index,
-                                      size_t last_layer_index,
+        static void ProcessLayerFrame(LayerBuilderContext& build_context, std::vector<LayerBuilder>& layers,
+                                      SharedMovieclipWriter& writer, size_t layer_index, size_t last_layer_index,
                                       bool has_next_layer);
 
-        static void ProcessLayers(SymbolContext& context, LayerBuilderContext& build_context, std::vector<LayerBuilder>& layers, SharedMovieclipWriter& writer);
+        static void ProcessLayers(SymbolContext& context, LayerBuilderContext& build_context,
+                                  std::vector<LayerBuilder>& layers, SharedMovieclipWriter& writer);
 
-        static void BuildLayers(SymbolContext& context, LayerBuilderContext& build_context, std::vector<LayerBuilder>& layers, SharedMovieclipWriter& writer);
+        static void BuildLayers(SymbolContext& context, LayerBuilderContext& build_context,
+                                std::vector<LayerBuilder>& layers, SharedMovieclipWriter& writer);
 
         static const std::optional<StaticElementsGroup> BuildStaticLayers(std::vector<LayerBuilder>& layers);
     };

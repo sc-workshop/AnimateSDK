@@ -24,7 +24,8 @@ namespace Animate::Publisher {
             bool operator==(const BitmapFill& other) const;
 
         public:
-            BitmapFill(SymbolContext& context, FCM::AutoPtr<DOM::LibraryItem::IMediaItem> media, const DOM::Utils::MATRIX2D& matrix);
+            BitmapFill(SymbolContext& context, FCM::AutoPtr<DOM::LibraryItem::IMediaItem> media,
+                       const DOM::Utils::MATRIX2D& matrix);
 
             BitmapElement bitmap;
             bool is_clipped = false;
@@ -60,6 +61,11 @@ namespace Animate::Publisher {
 
     public:
         FilledElementRegion(SymbolContext& symbol, FCM::AutoPtr<DOM::Service::Shape::IFilledRegion> region);
+
+        // Creates a region from already copied style/geometry. Used by hidden raw-shape
+        // adapters that reconstruct the uncut source contours but reuse host fill styles.
+        FilledElementRegion(ShapeType type, const FillStyle& style, FilledElementPath contour,
+                            std::vector<FilledElementPath> holes = {});
 
     public:
         bool operator==(const FilledElementRegion& other) const;

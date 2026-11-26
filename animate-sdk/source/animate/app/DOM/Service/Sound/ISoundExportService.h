@@ -28,7 +28,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -40,7 +39,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {DEAD57CE-C4DC-44D2-B140-E82374272CF5}
          */
-        FCM::ConstFCMIID IID_ISOUND_EXPORT_SERVICE = {0xdead57ce, 0xc4dc, 0x44d2, {0xb1, 0x40, 0xe8, 0x23, 0x74, 0x27, 0x2c, 0xf5}};
+        FCM::ConstFCMIID IID_ISOUND_EXPORT_SERVICE = {0xdead57ce,
+                                                      0xc4dc,
+                                                      0x44d2,
+                                                      {0xb1, 0x40, 0xe8, 0x23, 0x74, 0x27, 0x2c, 0xf5}};
     }
 
     /* -------------------------------------------------- Class Declaration */
@@ -66,7 +68,8 @@ namespace Animate {
              *
              * @return On success, FCM_SUCCESS is returned, else an error code is returned.
              */
-            virtual FCM::Result _FCMCALL ExportToFile(const LibraryItem::PIMediaItem pSound, FCM::CStringRep16 pFilePath) = 0;
+            virtual FCM::Result _FCMCALL ExportToFile(const LibraryItem::PIMediaItem pSound,
+                                                      FCM::CStringRep16 pFilePath) = 0;
         };
     }
 }

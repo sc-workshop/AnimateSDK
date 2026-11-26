@@ -5,7 +5,8 @@
 #include <thread>
 
 namespace Animate::Publisher {
-    BitmapElement::BitmapElement(SymbolContext& symbol, FCM::AutoPtr<DOM::LibraryItem::IMediaItem> media_item, const DOM::Utils::MATRIX2D& matrix) :
+    BitmapElement::BitmapElement(SymbolContext& symbol, FCM::AutoPtr<DOM::LibraryItem::IMediaItem> media_item,
+                                 const DOM::Utils::MATRIX2D& matrix) :
         StaticElement(symbol),
         m_media_item(media_item) {
         FCM::PluginModule& context = FCM::PluginModule::Instance();
@@ -30,15 +31,22 @@ namespace Animate::Publisher {
 
             auto service = context.GetService<DOM::Service::Image::IBitmapExportService>(DOM::FLA_BITMAP_SERVICE);
 
+            // The shared temp name may survive an earlier failed publish. Animate's exporter
+            // can return FCM_DOM_ERR_INTERNAL when the target file already exists.
+            std::error_code ignored;
+            std::filesystem::remove(path, ignored);
+
             FCM::Result res = service->ExportToFile(m_media_item, (FCM::CStringRep16) path.u16string().c_str(), 100);
 
             if (FCM_FAILURE_CODE(res)) {
                 throw FCM::FCMPluginException(FCM::FCMPluginException::Reason::BITMAP_EXPORT_FAILED,
-                                              std::format("Failed to export bitmap '{}' to '{}' (FCM result 0x{:x}, thread 0x{:x})",
+                                              std::format("Failed to export bitmap '{}' to '{}' (FCM result 0x{:x}, "
+                                                          "thread 0x{:x}, publish thread 0x{:x})",
                                                           FCM::Locale::ToUtf8(m_name),
                                                           path.string(),
                                                           static_cast<unsigned long long>(res),
-                                                          std::hash<std::thread::id> {}(std::this_thread::get_id())));
+                                                          std::hash<std::thread::id>{}(std::this_thread::get_id()),
+                                                          context.PublishThreadHash()));
             }
         });
     }

@@ -149,7 +149,8 @@ namespace Animate::Publisher {
         /**
          * @brief Writer must finalize object and add it to its own resource palette here
          * @param reference Reference of object in library
-         * @param required  If True then writer must return positive status, else writer can skip object writing and return False
+         * @param required  If True then writer must return positive status, else writer can skip object writing and
+         * return False
          * @param new_symbol True when symbol is new in library, otherwise it is used only to notify about object id
          * @return True if object was written
          */

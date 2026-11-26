@@ -70,8 +70,10 @@ namespace Animate::Publisher {
             FCM::PluginModule& context = FCM::PluginModule::Instance();
 
             LibraryItemMetadata metadata;
-            {
-                // One gate for the whole query: the host is only entered once.
+            context.RunOnHostThread([&] {
+                // One gate for the whole query: the host is only entered once. Library names and
+                // durations are selected by the same clone-state path as graphic playback, so a
+                // worker could otherwise observe a different duplicate suffix between cold runs.
                 FCM::PluginModule::HostGate library_gate(FCM::PluginModule::HostScope::Library);
 
                 metadata.name = context.falloc->GetString16(item.m_Ptr, &DOM::ILibraryItem::GetName);
@@ -90,7 +92,7 @@ namespace Animate::Publisher {
                     if (timeline)
                         timeline->GetMaxFrameCount(metadata.duration);
                 }
-            }
+            });
 
             return metadata;
         }
@@ -157,9 +159,12 @@ namespace Animate::Publisher {
     }
 
     bool SymbolContext::operator==(const SymbolContext& other) const {
-        return name == other.name && linkage_name == other.linkage_name && type == other.type && looping.GetMode() == other.looping.GetMode() &&
-               looping.GetStartFrame() == other.looping.GetStartFrame() && looping.GetEndFrame() == other.looping.GetEndFrame() &&
-               looping.GetFrameCount() == other.looping.GetFrameCount();
+        return library_item.m_Ptr == other.library_item.m_Ptr && name == other.name &&
+               linkage_name == other.linkage_name && type == other.type &&
+               looping.GetMode() == other.looping.GetMode() &&
+               looping.GetStartFrame() == other.looping.GetStartFrame() &&
+               looping.GetEndFrame() == other.looping.GetEndFrame() &&
+               looping.GetFrameCount() == other.looping.GetFrameCount() && isMaskContent == other.isMaskContent;
     }
 
     std::string SymbolContext::GetLinkage(FCM::AutoPtr<DOM::ILibraryItem> symbol) {

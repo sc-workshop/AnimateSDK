@@ -11,6 +11,8 @@ namespace Animate::Publisher {
         if (!wheelchair.IsWheelchairMoving())
             return;
 
+        // GetDocPage() returns a stored pointer, and these fields are plain reads, so no host
+        // gate is needed here. The gate is reserved for calls that mutate host caches.
         uint8_t* page = (uint8_t*) timeline->GetDocPage();
         m_enabled = *(uint8_t*) (page + wheelchair.CPicPage_Is9SliceEnabled) >= 1;
 

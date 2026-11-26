@@ -28,7 +28,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -61,7 +60,8 @@ namespace Animate {
             /**
              * @brief  gets tint applied on Camera
              */
-            virtual FCM::Result _FCMCALL GetTint(FCM::U_Int32 frameIndex, FCM::U_Int32& amount, Utils::COLOR& color) = 0;
+            virtual FCM::Result _FCMCALL GetTint(FCM::U_Int32 frameIndex, FCM::U_Int32& amount,
+                                                 Utils::COLOR& color) = 0;
             /**
              * @brief  Gets Z-Depth of Camera.
              *
@@ -83,8 +83,9 @@ namespace Animate {
              * @brief  Gets the Color Filter associated with this Camera.
              *
              */
-            virtual FCM::Result _FCMCALL
-            GetColorFilter(FCM::U_Int32 frameIndex, FCM::Float& brightness, FCM::Float& contrast, FCM::Float& saturation, FCM::Float& hue) = 0;
+            virtual FCM::Result _FCMCALL GetColorFilter(FCM::U_Int32 frameIndex, FCM::Float& brightness,
+                                                        FCM::Float& contrast, FCM::Float& saturation,
+                                                        FCM::Float& hue) = 0;
 
             /**
              * @brief  Gets the CameraMatrix associated with this Camera.

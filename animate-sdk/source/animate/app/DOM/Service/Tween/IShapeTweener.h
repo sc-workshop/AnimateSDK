@@ -27,7 +27,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -39,7 +38,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {7228A823-6A82-4C89-A60C-7CB8C2183EE4}
          */
-        FCM::ConstFCMIID IID_ISHAPE_TWEENER = {0x7228a823, 0x6a82, 0x4c89, {0xa6, 0xc, 0x7c, 0xb8, 0xc2, 0x18, 0x3e, 0xe4}};
+        FCM::ConstFCMIID IID_ISHAPE_TWEENER = {0x7228a823,
+                                               0x6a82,
+                                               0x4c89,
+                                               {0xa6, 0xc, 0x7c, 0xb8, 0xc2, 0x18, 0x3e, 0xe4}};
     }
 
     /* -------------------------------------------------- Class Declaration */
@@ -69,7 +71,8 @@ namespace Animate {
              *
              * @return On success, FCM_SUCCESS is returned, else an error code is returned.
              */
-            virtual FCM::Result _FCMCALL GetShape(PITween pTween, FCM::U_Int32 offset, DOM::FrameElement::PIShape& pShape) = 0;
+            virtual FCM::Result _FCMCALL GetShape(PITween pTween, FCM::U_Int32 offset,
+                                                  DOM::FrameElement::PIShape& pShape) = 0;
         };
     }
 }

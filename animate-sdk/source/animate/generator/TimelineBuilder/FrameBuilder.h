@@ -55,6 +55,11 @@ namespace Animate::Publisher {
         FCM::AutoPtr<DOM::FrameElement::IFrameDisplayElement> sourceFrameElement;
         uint32_t declarationOffset = 0;
 
+        // Slot of the element in its source frame. Two unnamed instances of the same
+        // symbol are otherwise indistinguishable when a later keyframe reuses a live
+        // baked graphic, and one instance can overwrite the other's matrix.
+        std::optional<uint32_t> sourceSlot = std::nullopt;
+
         // Resolved baked playback from the original declaration. Filter tweens re-declare the
         // element every output frame and must not rescan the timeline for a shorter range.
         std::optional<LoopingContext> declaredPlayback;
@@ -88,8 +93,8 @@ namespace Animate::Publisher {
 
     private:
         struct GraphicPlayback {
-            // Length of the baked child timeline. Loop modes export one loop cycle; play-once
-            // modes include the hold frames needed for the instance's on-stage span.
+            // Length of the baked child timeline. Loop modes export one loop cycle.
+            // Play-once modes include the hold frames needed for the on-stage span.
             LoopingContext looping;
             uint32_t bakedFrameCount = 0;
 
@@ -134,12 +139,14 @@ namespace Animate::Publisher {
         FCM::FCMListPtr m_frame_elements;
 
         // Graphic Batching state for filled shapes and sprites
-        StaticElementsState m_static_state = StaticElementsState::None;           // State of current frame
-        StaticElementsState m_keyframe_static_state = StaticElementsState::Valid; // State of whole keyframe for early out
-        StaticElementsGroup m_static_elements;                                    // Array of sprites and filled shapes gathered for batch process
+        StaticElementsState m_static_state = StaticElementsState::None; // State of current frame
+        StaticElementsState m_keyframe_static_state =
+            StaticElementsState::Valid;        // State of whole keyframe for early out
+        StaticElementsGroup m_static_elements; // Array of sprites and filled shapes gathered for batch process
 
     public:
-        FrameBuilder(SymbolContext& symbol, LayerBuilder& layer, LayerBuilderContext& builder, ResourcePublisher& resources) :
+        FrameBuilder(SymbolContext& symbol, LayerBuilder& layer, LayerBuilderContext& builder,
+                     ResourcePublisher& resources) :
             m_resources(resources),
             m_symbol(symbol),
             m_builder(builder),
@@ -188,24 +195,20 @@ namespace Animate::Publisher {
     private:
         void InvalidateStaticState();
 
-        void DeclareFrameElements(FCM::FCMListPtr frameElements,
-                                  std::optional<Matrix_t> base_transform = std::nullopt,
-                                  bool reverse = false,
-                                  uint32_t offset = 0);
+        void DeclareFrameElements(FCM::FCMListPtr frameElements, std::optional<Matrix_t> base_transform = std::nullopt,
+                                  bool reverse = false, uint32_t offset = 0);
 
         void DeclareFrameElement(const FCM::AutoPtr<DOM::FrameElement::IFrameDisplayElement>& frameElement,
-                                 uint32_t existingElementsCount,
-                                 FrameBuilderElement& element,
-                                 std::optional<Matrix_t> base_transform = std::nullopt,
-                                 uint32_t offset = 0,
+                                 uint32_t existingElementsCount, FrameBuilderElement& element,
+                                 std::optional<Matrix_t> base_transform = std::nullopt, uint32_t offset = 0,
                                  std::optional<LoopingContext> playbackOverride = std::nullopt,
-                                 std::optional<FCM::FCMListPtr> filtersOverride = std::nullopt);
+                                 std::optional<FCM::FCMListPtr> filtersOverride = std::nullopt,
+                                 std::optional<uint32_t> sourceSlot = std::nullopt);
 
         uint32_t GetSymbolDuration(const SymbolContext& symbol,
                                    const FCM::AutoPtr<DOM::LibraryItem::ISymbolItem>& symbolItem);
 
-        GraphicPlayback ResolveGraphicPlayback(const SymbolContext& symbol,
-                                               const LoopingContext& raw,
+        GraphicPlayback ResolveGraphicPlayback(const SymbolContext& symbol, const LoopingContext& raw,
                                                const FCM::AutoPtr<DOM::LibraryItem::ISymbolItem>& symbolItem,
                                                uint32_t offset);
     };

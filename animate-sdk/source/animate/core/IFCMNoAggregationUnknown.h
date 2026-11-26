@@ -28,7 +28,6 @@
 #pragma once
 #include "animate/core/common/FCMErrors.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 /* -------------------------------------------------- Forward Decl */
@@ -41,7 +40,10 @@ namespace FCM {
      *
      * @note  Textual Representation:  {F04D68CF-9429-4393-980A-A2215F050A17}
      */
-    ConstFCMIID FCMIID_IFCMNoAggregationUnknown = {0xf04d68cf, 0x9429, 0x4393, {0x98, 0xa, 0xa2, 0x21, 0x5f, 0x5, 0xa, 0x17}};
+    ConstFCMIID FCMIID_IFCMNoAggregationUnknown = {0xf04d68cf,
+                                                   0x9429,
+                                                   0x4393,
+                                                   {0x98, 0xa, 0xa2, 0x21, 0x5f, 0x5, 0xa, 0x17}};
 }
 
 /* -------------------------------------------------- Enums */

@@ -28,7 +28,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 /* -------------------------------------------------- Macros / Constants */
@@ -39,7 +38,10 @@ namespace Animate::Exporter::Service {
      *
      * @note  Textual Representation:  {440D57C4-E12C-4AAE-9A68-D3611191FA3E}
      */
-    FCM::ConstFCMIID IID_IFRAME_COMMAND_GENERATOR = {0x440d57c4, 0xe12c, 0x4aae, {0x9a, 0x68, 0xd3, 0x61, 0x11, 0x91, 0xfa, 0x3e}};
+    FCM::ConstFCMIID IID_IFRAME_COMMAND_GENERATOR = {0x440d57c4,
+                                                     0xe12c,
+                                                     0x4aae,
+                                                     {0x9a, 0x68, 0xd3, 0x61, 0x11, 0x91, 0xfa, 0x3e}};
 }
 
 /* -------------------------------------------------- Structs / Unions */
@@ -99,8 +101,7 @@ namespace Animate::Exporter::Service {
          *
          * @return On success, FCM_SUCCESS is returned, else an error code is returned.
          */
-        virtual FCM::Result _FCMCALL GenerateFrameCommands(DOM::PITimeline pTimeline,
-                                                           const RANGE& frameRange,
+        virtual FCM::Result _FCMCALL GenerateFrameCommands(DOM::PITimeline pTimeline, const RANGE& frameRange,
                                                            const FCM::PIFCMDictionary pDictPublishSettings,
                                                            PIResourcePalette pResourcePalette,
                                                            PITimelineBuilderFactory pTimelineBuilderFactory,

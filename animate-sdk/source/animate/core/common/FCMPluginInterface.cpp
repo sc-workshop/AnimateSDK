@@ -26,10 +26,13 @@ namespace FCM {
         m_callback = pCallback;
 
         falloc = GetService<FCM::IFCMCalloc>(SRVCID_Core_Memory);
-        console = GetService<Animate::Application::Service::IOutputConsoleService>(Animate::Application::Service::APP_OUTPUT_CONSOLE_SERVICE);
-        appService = GetService<Animate::Application::Service::IApplicationService>(Animate::Application::Service::APP_SERVICE);
+        console = GetService<Animate::Application::Service::IOutputConsoleService>(
+            Animate::Application::Service::APP_OUTPUT_CONSOLE_SERVICE);
+        appService =
+            GetService<Animate::Application::Service::IApplicationService>(Animate::Application::Service::APP_SERVICE);
 
-        auto application = GetService<Animate::Application::Service::IApplicationService>(Animate::Application::Service::APP_SERVICE);
+        auto application =
+            GetService<Animate::Application::Service::IApplicationService>(Animate::Application::Service::APP_SERVICE);
 
         {
             Animate::AdobeWheelchair& wheelchair = Animate::AdobeWheelchair::Instance();
@@ -58,13 +61,14 @@ namespace FCM {
                 ++pairCount;
             }
         }
-        PFCMClassInterfaceInfo arrClsIntfinfo = *ppClassInfo = (FCMClassInterfaceInfo*) pCalloc->Alloc((sizeof(FCMClassInterfaceInfo) * (pairCount + 2)));
+        PFCMClassInterfaceInfo arrClsIntfinfo = *ppClassInfo =
+            (FCMClassInterfaceInfo*) pCalloc->Alloc((sizeof(FCMClassInterfaceInfo) * (pairCount + 2)));
 
         if (!arrClsIntfinfo)
             return FCM_MEM_NOT_AVAILABLE;
 
         arrClsIntfinfo[0].classID = FCMCLSID_NULL;
-        arrClsIntfinfo[0].classVersion = (FCM::U_Int32)(FCM_VERSION);
+        arrClsIntfinfo[0].classVersion = (FCM::U_Int32) (FCM_VERSION);
         arrClsIntfinfo[0].interfaceID = FCMIID_NULL;
 
         arrClsIntfinfo[pairCount + 1].classID = FCMCLSID_NULL;
@@ -132,22 +136,23 @@ namespace FCM {
     }
 
     std::string PluginModule::LanguageCode() const {
-        return falloc->GetString8(appService.m_Ptr, &Animate::Application::Service::IApplicationService::GetLanguageCode);
+        return falloc->GetString8(appService.m_Ptr,
+                                  &Animate::Application::Service::IApplicationService::GetLanguageCode);
     }
 
 #ifdef _WINDOWS
-    #define WIN32_LEAN_AND_MEAN
-    #include "Windows.h"
+#define WIN32_LEAN_AND_MEAN
+#include "Windows.h"
 
     EXTERN_C IMAGE_DOS_HEADER __ImageBase;
 #endif
 
 #ifdef __APPLE__
-    #include "CoreFoundation/CoreFoundation.h"
+#include "CoreFoundation/CoreFoundation.h"
 
-    #include <dlfcn.h>
-    #include <sys/sysctl.h>
-    #include <sys/utsname.h>
+#include <dlfcn.h>
+#include <sys/sysctl.h>
+#include <sys/utsname.h>
 #endif
 
     std::filesystem::path PluginModule::CurrentPath(PluginModule::PathType type) {
@@ -167,7 +172,7 @@ namespace FCM {
             wk::Exception("Failed to get module contour");
         }
 #else
-    #error not implemented
+#error not implemented
 #endif
         std::filesystem::path extensionPath(modulePath / "../");
         std::filesystem::path assetsPath(extensionPath / "resources");
@@ -233,7 +238,7 @@ namespace FCM {
 
         return result.str();
 #else
-    #error not implemented
+#error not implemented
 #endif
     }
 

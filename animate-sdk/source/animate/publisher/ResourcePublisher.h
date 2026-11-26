@@ -65,9 +65,28 @@ namespace Animate::Publisher {
             std::shared_future<PreparedResource*> future;
         };
 
+        // Inline content is only interchangeable when it belongs to the same symbol context.
+        // Hashing writer bytes alone let two differently named symbols share one resource;
+        // the winner depended on which context was prepared first, so a warm replay could
+        // commit a different subtree than the cold publish that captured the cache.
+        struct InlineClaimKey {
+            SymbolContext context;
+            std::size_t hash = 0;
+
+            bool operator==(const InlineClaimKey& other) const {
+                return hash == other.hash && context == other.context;
+            }
+        };
+
+        struct InlineClaimKeyHash {
+            std::size_t operator()(const InlineClaimKey& key) const {
+                const std::size_t contextHash = std::hash<SymbolContext>{}(key.context);
+                return contextHash ^ (key.hash + 0x9E3779B97F4A7C15ULL + (contextHash << 6) + (contextHash >> 2));
+            }
+        };
+
     private:
-        static void GetExportSymbols(FCM::FCMListPtr libraryItems,
-                                     std::vector<SymbolContext>& paths,
+        static void GetExportSymbols(FCM::FCMListPtr libraryItems, std::vector<SymbolContext>& paths,
                                      std::unordered_map<std::u16string, FCM::AutoPtr<DOM::ILibraryItem>>& itemsByName);
 
         /**
@@ -83,12 +102,16 @@ namespace Animate::Publisher {
         void CheckCancellation();
         PreparedSymbol* PrepareRoot(SymbolContext& symbol);
 
-        PreparedSymbol* PrepareSymbol(SymbolContext& symbol, const FCM::AutoPtr<DOM::LibraryItem::ISymbolItem>& item, bool required);
+        PreparedSymbol* PrepareSymbol(SymbolContext& symbol, const FCM::AutoPtr<DOM::LibraryItem::ISymbolItem>& item,
+                                      bool required);
         PreparedSymbol* PrepareCachedSymbol(const CachedSymbolRequest& request, bool required);
         PreparedSymbol* PrepareReplayedSymbol(const CachedSymbolRequest& request, bool required);
-        PreparedResource* BuildSymbol(PreparedSymbol& prepared, const FCM::AutoPtr<DOM::LibraryItem::ISymbolItem>& item, bool required, bool initial);
+        PreparedResource* BuildSymbol(PreparedSymbol& prepared, const FCM::AutoPtr<DOM::LibraryItem::ISymbolItem>& item,
+                                      bool required, bool initial);
         void RebuildSymbolIfRequired(PreparedSymbol& prepared, const FCM::AutoPtr<DOM::LibraryItem::ISymbolItem>& item);
-        ResourceReference PrepareMediaSymbol(SymbolContext& symbol, const FCM::AutoPtr<DOM::LibraryItem::IMediaItem>& media_item, bool required);
+        ResourceReference PrepareMediaSymbol(SymbolContext& symbol,
+                                             const FCM::AutoPtr<DOM::LibraryItem::IMediaItem>& media_item,
+                                             bool required);
         PreparedResource* PrepareResource(std::unique_ptr<PreparedResource> resource, bool deduplicate);
         uint16_t AllocateProvisional();
         void RecordRequest(const PreparedRequest& request);
@@ -97,7 +120,8 @@ namespace Animate::Publisher {
         ISymbolCacheProvider* SymbolCache() const;
         SymbolCacheKey NextRequestKey() const;
         CachedSymbolRequest DescribeRequest(const PreparedRequest& request) const;
-        bool ApplyCachedPayload(PreparedSymbol& prepared, const SymbolCacheKey& key, const CachedSymbolPayload& payload, bool required);
+        bool ApplyCachedPayload(PreparedSymbol& prepared, const SymbolCacheKey& payloadKey,
+                                const CachedSymbolPayload& payload, bool required);
         PreparedResource* PrepareCachedResource(const CachedSymbolRequest& request, bool required);
         bool CaptureCachedResource(PreparedResource& resource, CachedSymbolPayload& payload) const;
         void StoreCachedResource(const SymbolCacheKey& key, const CachedSymbolPayload& payload);
@@ -111,8 +135,8 @@ namespace Animate::Publisher {
     private:
         using Library = std::unordered_map<std::size_t, uint16_t, DisplayObjectWriterHasher>;
 
-        // Shape / TextField content hash -> prepared resource
-        std::unordered_map<std::size_t, ResourceClaim> m_inlineClaims[3];
+        // Symbol context + Shape/TextField content hash -> prepared resource
+        std::unordered_map<InlineClaimKey, ResourceClaim, InlineClaimKeyHash> m_inlineClaims[3];
 
         // Symbol context -> prepared symbol
         std::unordered_map<SymbolContext, ResourceClaim> m_symbolClaims;
@@ -183,7 +207,8 @@ namespace Animate::Publisher {
          * @param required When True, function is required to return non-null symbol reference
          * @return Id reference to item
          */
-        ResourceReference AddLibraryItem(SymbolContext& symbol, const FCM::AutoPtr<DOM::ILibraryItem>& item, bool required = false);
+        ResourceReference AddLibraryItem(SymbolContext& symbol, const FCM::AutoPtr<DOM::ILibraryItem>& item,
+                                         bool required = false);
 
         /**
          * @brief Adds modifier (a.k.a masked layer state) into file

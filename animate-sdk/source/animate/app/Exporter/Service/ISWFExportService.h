@@ -28,7 +28,6 @@
 #include "animate/app/DOM/DOMDeclarations.h"
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 /* -------------------------------------------------- Macros / Constants */
@@ -39,7 +38,10 @@ namespace Animate::Exporter::Service {
      *
      * @note  Textual Representation:  {B4C11F4F-982A-4D24-A5C4-BF9CA0437BF5}
      */
-    FCM::ConstFCMIID IID_ISWF_EXPORT_SERVICE = {0xb4c11f4f, 0x982a, 0x4d24, {0xa5, 0xc4, 0xbf, 0x9c, 0xa0, 0x43, 0x7b, 0xf5}};
+    FCM::ConstFCMIID IID_ISWF_EXPORT_SERVICE = {0xb4c11f4f,
+                                                0x982a,
+                                                0x4d24,
+                                                {0xa5, 0xc4, 0xbf, 0x9c, 0xa0, 0x43, 0x7b, 0xf5}};
 }
 
 /* -------------------------------------------------- Structs / Unions */

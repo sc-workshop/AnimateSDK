@@ -28,7 +28,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -56,7 +55,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {1E104164-6508-4CF9-B537-E5057A3F3C8B}
          */
-        FCM::ConstFCMIID IID_IBUTTON_INSTANCE = {0x1e104164, 0x6508, 0x4cf9, {0xb5, 0x37, 0xe5, 0x05, 0x7a, 0x3f, 0x3c, 0x8b}};
+        FCM::ConstFCMIID IID_IBUTTON_INSTANCE = {0x1e104164,
+                                                 0x6508,
+                                                 0x4cf9,
+                                                 {0xb5, 0x37, 0xe5, 0x05, 0x7a, 0x3f, 0x3c, 0x8b}};
     }
 
     /* -------------------------------------------------- Class Declaration */

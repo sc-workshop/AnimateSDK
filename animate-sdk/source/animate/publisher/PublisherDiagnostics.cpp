@@ -20,7 +20,8 @@ namespace Animate::Publisher {
         void AppendTiming(std::string& result, const char* name, std::chrono::microseconds micros, uint64_t count) {
             if (count == 0)
                 return;
-            result += std::format("; {}={}/{}", name, std::chrono::duration_cast<std::chrono::milliseconds>(micros), count);
+            result +=
+                std::format("; {}={}/{}", name, std::chrono::duration_cast<std::chrono::milliseconds>(micros), count);
         }
     }
 

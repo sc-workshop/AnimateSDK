@@ -29,7 +29,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -42,7 +41,10 @@ namespace Animate {
          *
          * @note  Textual Representation:  {745F0985-43A9-4F11-BB66-6021D52223D7}
          */
-        FCM::ConstFCMIID ID_IFeatureMatrix = {0x745f0985, 0x43a9, 0x4f11, {0xbb, 0x66, 0x60, 0x21, 0xd5, 0x22, 0x23, 0xd7}};
+        FCM::ConstFCMIID ID_IFeatureMatrix = {0x745f0985,
+                                              0x43a9,
+                                              0x4f11,
+                                              {0xbb, 0x66, 0x60, 0x21, 0xd5, 0x22, 0x23, 0xd7}};
     }
 
     /* -------------------------------------------------- Class Declaration */
@@ -177,7 +179,8 @@ namespace Animate {
              *        <"ClassicTween", "Rotate">,
              *        <"ClassicTween", "Scale">
              */
-            virtual FCM::Result _FCMCALL IsSupported(FCM::CStringRep16 inFeatureName, FCM::CStringRep16 inPropName, FCM::Boolean& isSupported) = 0;
+            virtual FCM::Result _FCMCALL IsSupported(FCM::CStringRep16 inFeatureName, FCM::CStringRep16 inPropName,
+                                                     FCM::Boolean& isSupported) = 0;
 
             /**
              * @brief This function indicates whether a value is supported or not.
@@ -300,10 +303,8 @@ namespace Animate {
              *        <"ClassicTween", "Rotate", "CW">,
              *        <"ClassicTween", "Rotate", "CCW">
              */
-            virtual FCM::Result _FCMCALL IsSupported(FCM::CStringRep16 inFeatureName,
-                                                     FCM::CStringRep16 inPropName,
-                                                     FCM::CStringRep16 inValName,
-                                                     FCM::Boolean& isSupported) = 0;
+            virtual FCM::Result _FCMCALL IsSupported(FCM::CStringRep16 inFeatureName, FCM::CStringRep16 inPropName,
+                                                     FCM::CStringRep16 inValName, FCM::Boolean& isSupported) = 0;
 
             /**
              * @brief This function gives a default value for an unsupported property.
@@ -319,7 +320,8 @@ namespace Animate {
              *
              * @return On success, FCM_SUCCESS is returned, else an error code is returned.
              */
-            virtual FCM::Result _FCMCALL GetDefaultValue(FCM::CStringRep16 inFeatureName, FCM::CStringRep16 inPropName, FCM::VARIANT& outDefVal) = 0;
+            virtual FCM::Result _FCMCALL GetDefaultValue(FCM::CStringRep16 inFeatureName, FCM::CStringRep16 inPropName,
+                                                         FCM::VARIANT& outDefVal) = 0;
         };
     }
 }

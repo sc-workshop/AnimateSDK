@@ -32,7 +32,6 @@
 #pragma once
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 /* -------------------------------------------------- Forward Decl */
@@ -45,7 +44,10 @@ namespace FCM {
      *
      * @note  Textual Representation:  {6DC4BA91-3BF2-4DD7-85B6-8D6C3E765520}
      */
-    ConstFCMIID FCMIID_IFCMPluginDictionary = {0x6dc4ba91, 0x3bf2, 0x4dd7, {0x85, 0xb6, 0x8d, 0x6c, 0x3e, 0x76, 0x55, 0x20}};
+    ConstFCMIID FCMIID_IFCMPluginDictionary = {0x6dc4ba91,
+                                               0x3bf2,
+                                               0x4dd7,
+                                               {0x85, 0xb6, 0x8d, 0x6c, 0x3e, 0x76, 0x55, 0x20}};
 }
 
 /* -------------------------------------------------- Enums */
@@ -79,7 +81,8 @@ namespace FCM {
          *
          * @return FCM_SUCCESS is returned for success, else an error code is returned.
          */
-        virtual FCM::Result _FCMCALL CreateRegistryEntry(ConstRefFCMCLSID classID, ConstRefFCMIID interfaceID, PIFCMDictionary& ppRegistryDict) = 0;
+        virtual FCM::Result _FCMCALL CreateRegistryEntry(ConstRefFCMCLSID classID, ConstRefFCMIID interfaceID,
+                                                         PIFCMDictionary& ppRegistryDict) = 0;
 
         /**
          * @brief  Fetches the number of registry dictionaries.
@@ -109,7 +112,8 @@ namespace FCM {
          *
          * @return FCM_SUCCESS is returned for success, else an error code is returned.
          */
-        virtual FCM::Result _FCMCALL GetNthRegistryEntry(FCM::U_Int32 index, FCMCLSID& classID, FCMIID& interfaceID, PIFCMDictionary& pRegistryDict) = 0;
+        virtual FCM::Result _FCMCALL GetNthRegistryEntry(FCM::U_Int32 index, FCMCLSID& classID, FCMIID& interfaceID,
+                                                         PIFCMDictionary& pRegistryDict) = 0;
     };
 
 };

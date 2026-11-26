@@ -28,7 +28,6 @@
 #pragma once
 #include "animate/core/common/FCMMacros.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 /* -------------------------------------------------- Forward Decl */

@@ -29,7 +29,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -41,7 +40,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {30D8005F-7046-4E66-A437-4FCD6A78DED5}
          */
-        FCM::ConstFCMIID IID_ITEXT_LINES_GENERATOR_SERVICE = {0x30d8005f, 0x7046, 0x4e66, {0xa4, 0x37, 0x4f, 0xcd, 0x6a, 0x78, 0xde, 0xd5}};
+        FCM::ConstFCMIID IID_ITEXT_LINES_GENERATOR_SERVICE = {0x30d8005f,
+                                                              0x7046,
+                                                              0x4e66,
+                                                              {0xa4, 0x37, 0x4f, 0xcd, 0x6a, 0x78, 0xde, 0xd5}};
     }
 
     /* -------------------------------------------------- Class Declaration */
@@ -67,7 +69,8 @@ namespace Animate {
              *
              * @see    DOM::Service::TextLayout::ITextLine
              */
-            virtual FCM::Result _FCMCALL GetTextLines(const FrameElement::PIClassicText& pClassicText, FCM::PIFCMList& pTextLineList) = 0;
+            virtual FCM::Result _FCMCALL GetTextLines(const FrameElement::PIClassicText& pClassicText,
+                                                      FCM::PIFCMList& pTextLineList) = 0;
         };
     }
 }

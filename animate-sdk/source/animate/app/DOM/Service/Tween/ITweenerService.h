@@ -27,7 +27,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -40,7 +39,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {DB5ED0C2-01D0-4DA0-907C-99963343138A}
          */
-        FCM::ConstFCMIID IID_ITWEENER_SERVICE = {0xdb5ed0c2, 0x1d0, 0x4da0, {0x90, 0x7c, 0x99, 0x96, 0x33, 0x43, 0x13, 0x8a}};
+        FCM::ConstFCMIID IID_ITWEENER_SERVICE = {0xdb5ed0c2,
+                                                 0x1d0,
+                                                 0x4da0,
+                                                 {0x90, 0x7c, 0x99, 0x96, 0x33, 0x43, 0x13, 0x8a}};
     }
 
     /* -------------------------------------------------- Class Declaration */
@@ -75,7 +77,8 @@ namespace Animate {
              *
              * @see    DOM::Service::Tween::IShapeTweener
              */
-            virtual FCM::Result _FCMCALL GetTweener(const FCM::FCMGUID& propId, void* reserved, FCM::PIFCMUnknown& pTweener) = 0;
+            virtual FCM::Result _FCMCALL GetTweener(const FCM::FCMGUID& propId, void* reserved,
+                                                    FCM::PIFCMUnknown& pTweener) = 0;
         };
     }
 }

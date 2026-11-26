@@ -12,12 +12,16 @@ namespace FCM {
 
     FCMPluginException::FCMPluginException(Reason reason) :
         m_reason(reason),
-        m_context(wk::CreateRef<Animate::Publisher::SymbolContext>(u"", Animate::Publisher::SymbolContext::SymbolType::Unknown)) {
+        m_context(
+            wk::CreateRef<Animate::Publisher::SymbolContext>(u"",
+                                                             Animate::Publisher::SymbolContext::SymbolType::Unknown)) {
     }
 
     FCMPluginException::FCMPluginException(Reason reason, std::string detail) :
         m_reason(reason),
-        m_context(wk::CreateRef<Animate::Publisher::SymbolContext>(u"", Animate::Publisher::SymbolContext::SymbolType::Unknown)),
+        m_context(
+            wk::CreateRef<Animate::Publisher::SymbolContext>(u"",
+                                                             Animate::Publisher::SymbolContext::SymbolType::Unknown)),
         m_detail(std::move(detail)) {
     }
 

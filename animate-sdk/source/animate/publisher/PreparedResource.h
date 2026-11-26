@@ -2,6 +2,7 @@
 
 #include "ResourcePublisher.h"
 
+#include <atomic>
 #include <future>
 #include <mutex>
 #include <vector>
@@ -20,21 +21,57 @@ namespace Animate::Publisher {
             Modifier
         };
 
-        PreparedRequest(Kind kind, PreparedSymbol* symbol, PreparedResource* resource, PreparedModifier* modifier = nullptr, SymbolCacheKey cacheKey = {}) :
+        PreparedRequest(Kind kind, PreparedSymbol* symbol, PreparedResource* resource,
+                        PreparedModifier* modifier = nullptr, SymbolCacheKey payloadKey = {},
+                        SymbolCacheKey callKey = {}, bool callRequired = false) :
             kind(kind),
             symbol(symbol),
             resource(resource),
             modifier(modifier),
-            cacheKey(cacheKey) {}
+            payloadKey(payloadKey),
+            callKey(callKey),
+            callRequired(callRequired) {}
+
+        // Replay already knows the call-site identity. Passing it explicitly stops
+        // RecordRequest() from replacing it with the deduplicated owner's context.
+        PreparedRequest(Kind kind, PreparedSymbol* symbol, PreparedResource* resource, PreparedModifier* modifier,
+                        SymbolCacheKey payloadKey, SymbolCacheKey callKey, const std::u16string& callName,
+                        const std::string& callLinkage, const LoopingContext& callPlayback, bool callIsMaskContent,
+                        bool callRequired) :
+            kind(kind),
+            symbol(symbol),
+            resource(resource),
+            modifier(modifier),
+            payloadKey(payloadKey),
+            callKey(callKey),
+            callName(callName),
+            callLinkage(callLinkage),
+            callPlayback(callPlayback),
+            callIsMaskContent(callIsMaskContent),
+            callRequired(callRequired),
+            callMetadataFromCache(true) {}
 
         Kind kind = Kind::Resource;
         PreparedSymbol* symbol = nullptr;
         PreparedResource* resource = nullptr;
         PreparedModifier* modifier = nullptr;
 
-        // Stable identity used by the persistent symbol cache. For symbol requests this is
-        // the symbol key; for inline resources it is derived from the owner and ordinal.
-        SymbolCacheKey cacheKey {};
+        // Cache entry that owns the captured writer. The child pointer normally wins when
+        // DescribeRequest() runs. This stays as the fallback for modifiers and replayed calls.
+        SymbolCacheKey payloadKey{};
+
+        // Call-site metadata captured before dedup. Serialized into CachedRequest and used to
+        // restore name, linkage, playback, mask content and required state on replay.
+        SymbolCacheKey callKey{};
+        std::u16string callName;
+        std::string callLinkage;
+        LoopingContext callPlayback;
+        bool callIsMaskContent = false;
+        bool callRequired = false;
+
+        // True when the metadata above came from a cached request and must survive
+        // RecordRequest(). Fresh builds derive it from the requested object's context.
+        bool callMetadataFromCache = false;
     };
 
     /**
@@ -74,15 +111,16 @@ namespace Animate::Publisher {
         bool hasContent = false;
 
         // Aggregated with OR over every call site. It is not "whichever thread arrived first":
-        // that would make the static/movieclip choice depend on thread scheduling.
-        bool required = false;
+        // that would make the static/movieclip choice depend on thread scheduling. Atomic because
+        // late references can arrive while the owning worker is still building the symbol.
+        std::atomic<uint8_t> required{0};
         bool committed = false;
 
         uint16_t provisional = ResourceReference::Null;
         uint16_t id = ResourceReference::Null;
 
         // Set when this object's final writer state can be stored in the symbol cache.
-        SymbolCacheKey cacheKey {};
+        SymbolCacheKey cacheKey{};
 
         // True when the current writer came from the cache. Such writers are already
         // captured; recapturing every hit during commit dominated warm publishes.
@@ -117,8 +155,10 @@ namespace Animate::Publisher {
         // Serializes rebuilds triggered by a late "required" reference
         std::mutex generationMutex;
 
-        // Whether the current writer was generated with required == true
-        bool required = false;
+        // Whether the current writer was generated with required == true. Kept separate from
+        // PreparedResource::required, which aggregates every call site and is what gets cached.
+        // Rebuilds check it outside m_prepareMutex, so it must be atomic as well.
+        std::atomic<uint8_t> writerRequired{0};
 
         // Recursion guard: true while this symbol's own requests are being replayed
         bool visiting = false;

@@ -28,7 +28,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -40,7 +39,10 @@ namespace Animate {
          *
          * @note  Textual Representation:  {EC97BC1D-0C7F-419E-836C-6997529671A9}
          */
-        FCM::ConstFCMIID IID_IREGION_GENERATOR_SERVICE = {0xec97bc1d, 0xc7f, 0x419e, {0x83, 0x6c, 0x69, 0x97, 0x52, 0x96, 0x71, 0xa9}};
+        FCM::ConstFCMIID IID_IREGION_GENERATOR_SERVICE = {0xec97bc1d,
+                                                          0xc7f,
+                                                          0x419e,
+                                                          {0x83, 0x6c, 0x69, 0x97, 0x52, 0x96, 0x71, 0xa9}};
     }
 
     /* -------------------------------------------------- Class Declaration */
@@ -66,7 +68,8 @@ namespace Animate {
              *
              * @see   DOM::Service::Shape::IFilledRegion
              */
-            virtual FCM::Result _FCMCALL GetFilledRegions(DOM::FrameElement::PIShape pShape, FCM::PIFCMList& pFilledRegionList) = 0;
+            virtual FCM::Result _FCMCALL GetFilledRegions(DOM::FrameElement::PIShape pShape,
+                                                          FCM::PIFCMList& pFilledRegionList) = 0;
 
             /**
              * @brief  This function returns a list of stroke grouped as per their style.
@@ -84,7 +87,8 @@ namespace Animate {
              *
              * @see    DOM::Service::Shape::IStrokeGroup
              */
-            virtual FCM::Result _FCMCALL GetStrokeGroups(DOM::FrameElement::PIShape pShape, FCM::PIFCMList& pStrokeGroupList) = 0;
+            virtual FCM::Result _FCMCALL GetStrokeGroups(DOM::FrameElement::PIShape pShape,
+                                                         FCM::PIFCMList& pStrokeGroupList) = 0;
         };
     }
 }

@@ -2,12 +2,17 @@
 
 #include "animate/publisher/symbol/SymbolContext.h"
 
+#include <utility>
+
 namespace Animate::Publisher {
-    FilledElementRegion::BitmapFill::BitmapFill(SymbolContext& context, FCM::AutoPtr<DOM::LibraryItem::IMediaItem> media, const DOM::Utils::MATRIX2D& matrix) :
+    FilledElementRegion::BitmapFill::BitmapFill(SymbolContext& context,
+                                                FCM::AutoPtr<DOM::LibraryItem::IMediaItem> media,
+                                                const DOM::Utils::MATRIX2D& matrix) :
         bitmap(context, media, matrix) {
     }
 
-    FilledElementRegion::FilledElementRegion(SymbolContext& symbol, FCM::AutoPtr<DOM::Service::Shape::IFilledRegion> region) {
+    FilledElementRegion::FilledElementRegion(SymbolContext& symbol,
+                                             FCM::AutoPtr<DOM::Service::Shape::IFilledRegion> region) {
         // Fill style
         {
             FCM::AutoPtr<FCM::IFCMUnknown> unknown_style;
@@ -97,6 +102,15 @@ namespace Animate::Publisher {
                 holes.emplace_back(holePath);
             }
         }
+    }
+
+    FilledElementRegion::FilledElementRegion(ShapeType regionType, const FillStyle& fillStyle,
+                                             FilledElementPath regionContour,
+                                             std::vector<FilledElementPath> regionHoles) :
+        type(regionType),
+        style(fillStyle),
+        contour(std::move(regionContour)),
+        holes(std::move(regionHoles)) {
     }
 
     bool FilledElementRegion::operator==(const FilledElementRegion& other) const {

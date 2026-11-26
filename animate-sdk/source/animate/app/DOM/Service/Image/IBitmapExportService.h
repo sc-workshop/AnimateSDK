@@ -28,7 +28,6 @@
 #include "animate/app/DOM/Utils/DOMTypes.h"
 #include "animate/core/common/FCMDeclarations.h"
 #include "animate/core/common/FCMTypes.h"
-
 #include "animate/core/common/FCMPreConfig.h"
 
 namespace Animate {
@@ -40,7 +39,10 @@ namespace Animate {
          *
          * @note  Textual Representation: {B795A4B4-4A08-4DE0-9DFA-5B0E8198065F}
          */
-        FCM::ConstFCMIID IID_IBITMAP_EXPORT_SERVICE = {0xb795a4b4, 0x4a08, 0x4de0, {0x9d, 0xfa, 0x5b, 0xe, 0x81, 0x98, 0x6, 0x5f}};
+        FCM::ConstFCMIID IID_IBITMAP_EXPORT_SERVICE = {0xb795a4b4,
+                                                       0x4a08,
+                                                       0x4de0,
+                                                       {0x9d, 0xfa, 0x5b, 0xe, 0x81, 0x98, 0x6, 0x5f}};
     }
 
     /* -------------------------------------------------- Class Declaration */
@@ -70,7 +72,8 @@ namespace Animate {
              *
              * @return On success, FCM_SUCCESS is returned, else an error code is returned.
              */
-            virtual FCM::Result _FCMCALL ExportToFile(const LibraryItem::PIMediaItem pBitmap, FCM::CStringRep16 pFilePath, FCM::U_Int32 quality) = 0;
+            virtual FCM::Result _FCMCALL ExportToFile(const LibraryItem::PIMediaItem pBitmap,
+                                                      FCM::CStringRep16 pFilePath, FCM::U_Int32 quality) = 0;
         };
     }
 }
