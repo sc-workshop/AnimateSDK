@@ -76,7 +76,7 @@ namespace std {
     struct hash<Animate::Publisher::SymbolContext> {
         std::size_t operator()(const Animate::Publisher::SymbolContext& context) const noexcept {
             wk::hash::XxHash hasher;
-            hasher.update(static_cast<const void*>(context.library_item.m_Ptr));
+
             hasher.update(context.name);
             hasher.update(context.linkage_name);
             hasher.update(context.type);

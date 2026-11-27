@@ -72,8 +72,8 @@ namespace Animate::Publisher {
             LibraryItemMetadata metadata;
             context.RunOnHostThread([&] {
                 // One gate for the whole query: the host is only entered once. Library names and
-                // durations are selected by the same clone-state path as graphic playback, so a
-                // worker could otherwise observe a different duplicate suffix between cold runs.
+                // durations are host-derived and are kept on the publish-entry host-call context
+                // so every worker observes the same snapshot during a run.
                 FCM::PluginModule::HostGate library_gate(FCM::PluginModule::HostScope::Library);
 
                 metadata.name = context.falloc->GetString16(item.m_Ptr, &DOM::ILibraryItem::GetName);
@@ -159,8 +159,9 @@ namespace Animate::Publisher {
     }
 
     bool SymbolContext::operator==(const SymbolContext& other) const {
-        return library_item.m_Ptr == other.library_item.m_Ptr && name == other.name &&
-               linkage_name == other.linkage_name && type == other.type &&
+        // Authored identity only: the host may resolve a duplicate-name copy to a different
+        // wrapper pointer, but that must not create a distinct symbol claim.
+        return name == other.name && linkage_name == other.linkage_name && type == other.type &&
                looping.GetMode() == other.looping.GetMode() &&
                looping.GetStartFrame() == other.looping.GetStartFrame() &&
                looping.GetEndFrame() == other.looping.GetEndFrame() &&

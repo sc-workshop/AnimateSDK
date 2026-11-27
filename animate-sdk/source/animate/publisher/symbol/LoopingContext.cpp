@@ -15,8 +15,9 @@ namespace Animate::Publisher {
         if (!wheelchair.IsWheelchairMoving() || !wheelchair.CPicGraphic_stageFrameEndOffset)
             return;
 
-        // CPicSymbol getters choose authored or clone state from the calling thread. Workers can
-        // see a stale clone snapshot, so Animate's publish entry thread performs these reads.
+        // CPicSymbol getters choose authored or clone state from the calling thread. Plugin workers
+        // are not registered Animate background threads, so this queue keeps the reads on a single
+        // host-call context without claiming main-thread authority.
         // Root preparation stays parallel.
         FCM::PluginModule::Instance().RunOnHostThread([&] {
             FCM::PluginModule::HostGate elements_gate(FCM::PluginModule::HostScope::Elements);

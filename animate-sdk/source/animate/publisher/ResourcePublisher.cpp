@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdint>
 #include <cstdlib>
 #include <exception>
 #include <format>
@@ -601,7 +602,8 @@ namespace Animate::Publisher {
                                                       request.name,
                                                       request.linkage,
                                                       request.playback,
-                                                      request.isMaskContent});
+                                                      request.isMaskContent,
+                                                      request.required});
                     }
                     break;
                 }
@@ -625,7 +627,8 @@ namespace Animate::Publisher {
                                                       request.name,
                                                       request.linkage,
                                                       request.playback,
-                                                      request.isMaskContent});
+                                                      request.isMaskContent,
+                                                      request.required});
                     }
                     break;
                 }

@@ -78,6 +78,19 @@ namespace Animate::Publisher {
             auto inserted = ElementInterfaceCache().emplace(key, std::move(built));
             return *inserted.first->second;
         }
+
+        // GetLibraryItem() resolves CLibraryItem::FindInLibrary() through the host vtable.
+        // Plugin workers are not registered Animate background threads, so this queue only keeps
+        // the read on one consistent host-call context; it does not claim main-thread
+        // clone-state authority. Root preparation stays parallel.
+        FCM::AutoPtr<DOM::ILibraryItem> GetLibraryItem(DOM::FrameElement::IInstance* instance) {
+            FCM::AutoPtr<DOM::ILibraryItem> item;
+            FCM::PluginModule::Instance().RunOnHostThread([&] {
+                FCM::PluginModule::HostGate elements_gate(FCM::PluginModule::HostScope::Elements);
+                instance->GetLibraryItem(item.m_Ptr);
+            });
+            return item;
+        }
     } // namespace
 
     void FrameBuilder::ClearInterfaceCache() {
@@ -552,16 +565,12 @@ namespace Animate::Publisher {
 
         // Symbol
         if (libraryElement) {
-            AutoPtr<DOM::ILibraryItem> libraryItem;
-            {
-                FCM::PluginModule::HostGate elements_gate(FCM::PluginModule::HostScope::Elements);
-                libraryElement->GetLibraryItem(libraryItem.m_Ptr);
-            }
+            AutoPtr<DOM::ILibraryItem> libraryItem = GetLibraryItem(libraryElement);
+            SymbolContext symbol(libraryItem);
 
             AutoPtr<DOM::LibraryItem::IMediaItem> mediaItem = libraryItem;
             AutoPtr<DOM::LibraryItem::ISymbolItem> symbolItem = libraryItem;
 
-            SymbolContext symbol(libraryItem);
             symbol.isMaskContent = m_symbol.isMaskContent;
             if (symbolInstanceItem) {
                 color = Color_t();
@@ -861,11 +870,7 @@ namespace Animate::Publisher {
                 if (!interfaces.instance || !interfaces.graphic)
                     continue;
 
-                FCM::AutoPtr<DOM::ILibraryItem> item;
-                {
-                    FCM::PluginModule::HostGate elements_gate(FCM::PluginModule::HostScope::Elements);
-                    interfaces.instance->GetLibraryItem(item.m_Ptr);
-                }
+                FCM::AutoPtr<DOM::ILibraryItem> item = GetLibraryItem(interfaces.instance.m_Ptr);
 
                 SymbolContext other(item);
                 if (other.name != symbol.name || other.type != symbol.type || other.linkage_name != symbol.linkage_name)

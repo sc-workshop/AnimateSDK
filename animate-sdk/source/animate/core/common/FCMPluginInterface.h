@@ -567,10 +567,10 @@ namespace FCM {
         std::mutex m_publishQueueMutex;
         std::deque<std::packaged_task<void()>> m_publishQueue;
 
-        // Graphic playback getters select between authored and clone DOM state from the calling
-        // thread. Worker threads can observe a stale clone snapshot, so those few calls run on the
-        // thread Animate used to enter IPublisher::Publish. The caller drains this queue while it
-        // waits for the publish worker; everything else stays parallel.
+        // Graphic playback and library-item getters select between authored and clone DOM state
+        // from the calling thread. Plugin workers are not registered Animate background threads,
+        // so this queue is a single consistent host-call context, not a claim that the
+        // Publish-entry thread is Animate's main thread. Everything else stays parallel.
         std::thread::id m_hostThread;
         std::mutex m_hostQueueMutex;
         std::condition_variable m_hostQueueCv;
