@@ -5,7 +5,6 @@
 #include "animate/publisher/wheelchair/AdobeWheelchair.h"
 
 #include <algorithm>
-#include <format>
 #include <memory>
 #include <mutex>
 #include <ranges>
@@ -181,9 +180,6 @@ namespace Animate::Publisher {
         m_label.clear();
         m_static_elements.Clear();
 
-        // Keep the outgoing frame long enough for a following single-frame keyframe to inherit
-        // the source frame its graphics had reached.
-        m_previousElements = m_elements;
         std::erase_if(m_elements, [](const FrameBuilderElement& element) { return element.framesCount == 0; });
 
         m_base_tween = nullptr;
@@ -288,8 +284,8 @@ namespace Animate::Publisher {
             m_frame->GetFrameElementsByType(DOM::FrameElement::IID_IFRAME_DISPLAY_ELEMENT, m_frame_elements.m_Ptr);
         }
 
-        // Add child elements to processing queue
-        DeclareFrameElements(m_frame_elements, std::nullopt, false, offset);
+        const bool staticBake = m_symbol.looping.GetMode() == LoopingContext::LoopMode::ANIMATION_SINGLE_FRAME;
+        DeclareFrameElements(m_frame_elements, std::nullopt, staticBake, offset);
     }
 
     void FrameBuilder::UpdateShapeTweener() {
@@ -427,14 +423,6 @@ namespace Animate::Publisher {
 
             // Release element to writer
             ReleaseFrameElement(writer, element);
-
-            // Remember which source frame this graphic reached. A later keyframe with
-            // loop="single frame" and no explicit firstFrame freezes here in Animate.
-            if (element.symbol && element.declaredPlayback) {
-                const uint32_t sourceDuration = element.symbol->duration != 0 ? element.symbol->duration : 1;
-                element.lastPlaybackFrame =
-                    FrameIterator(*element.declaredPlayback, sourceDuration).MapSourceFrame(m_position);
-            }
 
             // Update element remaining frames counter
             if (element.framesCount != 0) {
@@ -616,25 +604,6 @@ namespace Animate::Publisher {
                 LoopingContext raw(graphicItem);
                 const uint64_t currentPosition = m_builder.iterator.Position();
 
-                // Animate keeps a graphic on the frame it had reached when the timeline switches
-                // to "single frame" without an explicit firstFrame. The XFL omits firstFrame in
-                // that case, so inherit it from the outgoing graphic on the same layer slot.
-                if (raw.GetMode() == LoopingContext::LoopMode::ANIMATION_SINGLE_FRAME && raw.GetStartFrame() == 0) {
-                    const auto previous =
-                        std::ranges::find_if(m_previousElements, [&](const FrameBuilderElement& other) {
-                            if (!other.symbol || other.lastPlaybackFrame == LoopingContext::kUnspecifiedFrame)
-                                return false;
-                            return other.symbol->name == symbol.name && other.symbol->type == symbol.type &&
-                                   other.symbol->linkage_name == symbol.linkage_name;
-                        });
-                    if (previous != m_previousElements.end()) {
-                        raw = LoopingContext(LoopingContext::LoopMode::ANIMATION_SINGLE_FRAME,
-                                             previous->lastPlaybackFrame,
-                                             LoopingContext::kUnspecifiedFrame,
-                                             LoopingContext::kUnspecifiedFrame);
-                    }
-                }
-
                 // A graphic can be placed again on a later keyframe of any type. Link by baked
                 // output position, not by authored start frame: that also covers a parent playback
                 // which begins part-way through this keyframe.
@@ -749,6 +718,8 @@ namespace Animate::Publisher {
                 groupedElemenets->GetMembers(groupElements.m_Ptr);
             }
 
+            // Group members are declared top-to-bottom; reverse them into the
+            // bottom-to-top static queue consumed by SharedShapeWriter::AddGroup.
             DeclareFrameElements(groupElements, matrix, true);
             return;
         }

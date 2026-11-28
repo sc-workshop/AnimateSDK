@@ -61,8 +61,9 @@ namespace Animate::Publisher {
         /**
          * @brief Drops the memoised per-library-item metadata.
          *
-         * The cache is keyed by the host item pointer, so it must not outlive the document
-         * that owns those objects. Call once per publish, before any symbol is prepared.
+         * The cache is keyed by the host item pointer and retains those wrappers, so it must
+         * not outlive the document that owns them. Call once per publish, before any symbol
+         * is prepared.
          */
         static void ClearCache();
 

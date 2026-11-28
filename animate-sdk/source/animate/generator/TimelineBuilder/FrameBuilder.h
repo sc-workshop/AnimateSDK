@@ -66,10 +66,6 @@ namespace Animate::Publisher {
         uint32_t declaredFrameCount = 0;
         uint32_t declaredVisibleSpan = 0;
 
-        // Last source frame this graphic reached in the previous keyframe. A graphic switched to
-        // "single frame" without an explicit firstFrame freezes at the frame it was showing.
-        uint32_t lastPlaybackFrame = LoopingContext::kUnspecifiedFrame;
-
         // Is vector fill or stroke shape
         bool isVector : 1 = false;
     };
@@ -118,10 +114,6 @@ namespace Animate::Publisher {
 
         // Frame elements
         std::vector<FrameBuilderElement> m_elements;
-
-        // Elements from the frame immediately before the last Update(). Needed to inherit the
-        // reached source frame when a graphic changes to single-frame playback.
-        std::vector<FrameBuilderElement> m_previousElements;
 
         // Tweeners
         FCM::AutoPtr<DOM::ITween> m_base_tween = nullptr;

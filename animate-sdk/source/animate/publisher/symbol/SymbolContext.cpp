@@ -2,11 +2,16 @@
 
 #include <mutex>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace Animate::Publisher {
     namespace {
         struct LibraryItemMetadata {
+            // The cache is keyed by the host wrapper pointer. Keep the wrapper alive for as
+            // long as the entry exists: otherwise a released wrapper can be reused for a
+            // different library item and the next SymbolContext inherits its metadata.
+            FCM::AutoPtr<DOM::ILibraryItem> keepAlive;
             std::u16string name;
             std::string linkage_name;
             SymbolContext::SymbolType type = SymbolContext::SymbolType::Unknown;
@@ -103,18 +108,24 @@ namespace Animate::Publisher {
         const void* key = item.m_Ptr;
 
         if (key) {
-            std::unique_lock<std::mutex> lock(MetadataMutex());
-
-            auto cached = Metadata().find(key);
-            if (cached != Metadata().end()) {
-                name = cached->second.name;
-                linkage_name = cached->second.linkage_name;
-                type = cached->second.type;
-                duration = cached->second.duration;
-                return;
+            bool hit = false;
+            {
+                std::lock_guard<std::mutex> lock(MetadataMutex());
+                auto cached = Metadata().find(key);
+                if (cached != Metadata().end()) {
+                    name = cached->second.name;
+                    linkage_name = cached->second.linkage_name;
+                    type = cached->second.type;
+                    duration = cached->second.duration;
+                    hit = true;
+                }
             }
+            if (hit)
+                return;
         }
 
+        // Do not hold the metadata mutex across a host call: another thread may already hold a
+        // host gate and be waiting here, which would invert the lock order and deadlock.
         const LibraryItemMetadata metadata = QueryMetadata(item);
         name = metadata.name;
         linkage_name = metadata.linkage_name;
@@ -122,8 +133,10 @@ namespace Animate::Publisher {
         duration = metadata.duration;
 
         if (key) {
+            LibraryItemMetadata entry = metadata;
+            entry.keepAlive = item;
             std::lock_guard<std::mutex> lock(MetadataMutex());
-            Metadata()[key] = metadata;
+            Metadata().emplace(key, std::move(entry));
         }
     }
 
@@ -133,8 +146,13 @@ namespace Animate::Publisher {
     }
 
     void SymbolContext::ClearCache() {
-        std::lock_guard<std::mutex> lock(MetadataMutex());
-        Metadata().clear();
+        // Releasing the retained host wrappers calls into Animate, so do it after dropping the
+        // cache mutex. This runs once per document while that document is still open.
+        std::unordered_map<const void*, LibraryItemMetadata> released;
+        {
+            std::lock_guard<std::mutex> lock(MetadataMutex());
+            released.swap(Metadata());
+        }
     }
 
     std::u16string SymbolContext::GetName(FCM::AutoPtr<DOM::ILibraryItem> symbol) {
