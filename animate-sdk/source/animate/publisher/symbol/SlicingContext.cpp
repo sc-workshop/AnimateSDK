@@ -32,11 +32,11 @@ namespace Animate::Publisher {
                 return static_cast<float>(rounded);
             };
 
-            m_guides.topLeft.y = readValue();
-            m_guides.bottomRight.y = readValue();
-
             m_guides.topLeft.x = readValue();
             m_guides.bottomRight.x = readValue();
+
+            m_guides.topLeft.y = readValue();
+            m_guides.bottomRight.y = readValue();
         }
     }
 }
